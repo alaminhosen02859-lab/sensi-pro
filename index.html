@@ -2961,16 +2961,32 @@ body.light.aipage #lg{background:none}
     return x.replace(/\u0000(\d+)\u0000/g, (_, i) => bl[i]); };
   const hist = pic => { const out = []; document.querySelectorAll("#lgchat .lgr").forEach(r => { const me = r.classList.contains("me"), el = r.querySelector(me ? ".lgu" : ".lgb"); if (!el || el.querySelector(".mxl")) return; const c = el.cloneNode(true); c.querySelectorAll("button,input,img,canvas,.lga,.mxs,.fbk").forEach(x => x.remove()); c.querySelectorAll("pre").forEach(x => x.replaceWith("\n```\n" + x.textContent + "\n```\n")); c.querySelectorAll("br").forEach(x => x.replaceWith("\n")); const t = c.textContent.trim(); if (!t) return; const role = me ? "user" : "assistant"; if (out.length && out[out.length - 1].role == role) out[out.length - 1].content += "\n" + t; else out.push({ role, content: t }); });
     const m = out.slice(-14); while (m.length && m[0].role != "user") m.shift(); if (pic && m.length) { const l = m[m.length - 1]; l.content = [{ type: "image", source: { type: "base64", media_type: "image/jpeg", data: pic } }, { type: "text", text: l.content }]; } return m; };
-  const ask = async pic => { const key = load("sp_key", ""), m = hist(pic), b = bot('<span class="lgdots"><i></i><i></i><i></i></span>'); if (!b) return;
-    try { const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" }, body: JSON.stringify({ model: "claude-sonnet-5-5", max_tokens: 1200, system: SYS(), messages: m }) }); const j = await r.json(); if (!r.ok) throw new Error(j.error?.message || r.status);
-      b.innerHTML = md(j.content.map(x => x.text || "").join("")); $("lgchat").scrollTop = $("lgchat").scrollHeight; }
-    catch (e) { b.innerHTML = `⚠️ AI-র সাথে সংযোগ হয়নি: ${esc(String(e.message))}<br><small>ইন্টারনেট আর <code>/key</code> দিয়ে দেওয়া কী ঠিক আছে কি না দেখো।</small>`; } };
-  const freeAI = async (m, sig) => { const pk = load("sp_pkey", ""); if (!pk) return null; const r = await fetch("https://gen.pollinations.ai/v1/chat/completions", { method: "POST", signal: sig, headers: { "content-type": "application/json", authorization: "Bearer " + pk }, body: JSON.stringify({ model: "openai", temperature: .6, messages: [{ role: "system", content: SYS() }, ...m] }) }); const j = await r.json(); return j.choices?.[0]?.message?.content || null; };
-  const askFree = async v => { const m = hist(), b = bot('<span class="lgdots"><i></i><i></i><i></i></span>'); if (!b) return; const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 30000); let t = null;
-    try { t = await freeAI(m, ctl.signal); } catch {} clearTimeout(tm);
-    if (t) { b.innerHTML = md(t); $("lgchat").scrollTop = $("lgchat").scrollHeight; return; }
+  const sse = async (r, pick, on) => { const rd = r.body.getReader(), dec = new TextDecoder(); let buf = "", out = "";
+    for (;;) { const { done, value } = await rd.read(); if (done) break; buf += dec.decode(value, { stream: true }); const ls = buf.split("\n"); buf = ls.pop();
+      for (const l of ls) { if (!l.startsWith("data:")) continue; let j; try { j = JSON.parse(l.slice(5)); } catch { continue; } if (j.error) throw new Error(j.error.message || "stream error"); const d = pick(j); if (d) { out += d; on(out); } } }
+    return out; };
+  const live = b => t => { const c = $("lgchat"), near = c && c.scrollHeight - c.scrollTop - c.clientHeight < 80; b.innerHTML = md(t) + '<span class="lgdots"><i></i><i></i><i></i></span>'; if (near) c.scrollTop = c.scrollHeight; };
+  const stopper = ctl => { let x = $("spstop"); if (!x) { x = document.createElement("button"); x.id = "spstop"; x.type = "button"; x.textContent = "■ থামাও"; x.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:98;width:auto;padding:8px 18px;border-radius:99px;border:1px solid #fff3;background:#2b2b2b;color:#fff"; document.body.appendChild(x); } x.hidden = false; x.onclick = () => ctl.abort(); return () => { x.hidden = true; }; };
+  const ask = async pic => { const key = load("sp_key", ""), m = hist(pic), b = bot('<span class="lgdots"><i></i><i></i><i></i></span>'); if (!b) return; const ctl = new AbortController(), done = stopper(ctl); let t = "";
+    try { const doc = window.__doc; window.__doc = null; if (doc && m.length) { const l = m[m.length - 1]; l.content = [doc, ...(Array.isArray(l.content) ? l.content : [{ type: "text", text: l.content }])]; }
+      const call = web => fetch("https://api.anthropic.com/v1/messages", { method: "POST", signal: ctl.signal, headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" }, body: JSON.stringify({ model: "claude-sonnet-5-5", max_tokens: 1200, stream: true, system: SYS(), messages: m, ...(web ? { tools: [{ type: "web_search_20250305", name: "web_search", max_uses: 2 }] } : {}) }) });
+      let r = await call(true); if (r.status === 400 || r.status === 403) r = await call(false);
+      if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error?.message || r.status); }
+      await sse(r, j => j.delta?.text, x => { t = x; live(b)(x); }); b.innerHTML = md(t); }
+    catch (e) { if (ctl.signal.aborted) b.innerHTML = md(t || "থামানো হয়েছে।"); else b.innerHTML = (t ? md(t) + "<br>" : "") + `⚠️ AI-র সাথে সংযোগ হয়নি: ${esc(String(e.message))}<br><small>ইন্টারনেট আর <code>/key</code> দিয়ে দেওয়া কী ঠিক আছে কি না দেখো।</small>`; }
+    done(); };
+  const freeAI = async (m, sig, on) => { const gk = load("sp_gkey", "");
+    if (gk) { const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:streamGenerateContent?alt=sse", { method: "POST", signal: sig, headers: { "content-type": "application/json", "x-goog-api-key": gk }, body: JSON.stringify({ system_instruction: { parts: [{ text: SYS() }] }, contents: m.map(x => ({ role: x.role === "assistant" ? "model" : "user", parts: [{ text: String(x.content) }] })) }) });
+      if (!r.ok) { const j = await r.json().catch(() => ({})); return "⚠️ Gemini সংযোগ হয়নি (" + r.status + "): " + (j.error?.message || "key আবার দেখো"); }
+      return (await sse(r, j => (j.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || "").join(""), on || (() => {}))) || null; }
+    const pk = load("sp_pkey", ""); if (!pk) return null; const r = await fetch("https://gen.pollinations.ai/v1/chat/completions", { method: "POST", signal: sig, headers: { "content-type": "application/json", authorization: "Bearer " + pk }, body: JSON.stringify({ model: "openai", temperature: .6, stream: !!on, messages: [{ role: "system", content: SYS() }, ...m] }) });
+    if (on && r.ok && (r.headers.get("content-type") || "").includes("event-stream")) return (await sse(r, j => j.choices?.[0]?.delta?.content, on)) || null; const j = await r.json(); return j.choices?.[0]?.message?.content || null; };
+  const askFree = async v => { const m = hist(), b = bot('<span class="lgdots"><i></i><i></i><i></i></span>'); if (!b) return; const ctl = new AbortController(), done = stopper(ctl); let tm = setTimeout(() => ctl.abort(), 30000), t = null, part = "", slow = false;
+    try { t = await freeAI(m, ctl.signal, x => { clearTimeout(tm); tm = setTimeout(() => { slow = true; ctl.abort(); }, 30000); part = x; live(b)(x); }); } catch {} clearTimeout(tm); done();
+    if (!t && part) t = part; if (!t && ctl.signal.aborted && !slow && load("sp_pkey", "")) t = "থামানো হয়েছে।";
+    if (t) { b.innerHTML = md(t); return; }
     b.closest(".lgr").remove(); [...document.querySelectorAll("#lgchat .lgr.me")].pop()?.remove(); window.__spBypass = 1; const i = $("lgp"); i.value = v; $("lggo").click(); };
-  const llm = v => { if (window.__spBypass) { window.__spBypass = 0; return false; } if (window.__greet.test(v) || KEEP.test(v)) return false; const lb = [...document.querySelectorAll("#lgchat .lgr.bot .lgb")].pop(); if (lb && ((lb.querySelector(".lgcard") && /রং|ডানা|নিয়ন|শেপ|ফন্ট|সিম্বল|ব্যাকগ্রাউন্ড|আরেকটা|colou?r|neon|shape|font/i.test(v)) || /লোগো বানাতে নিচের তথ্যগুলো/.test(lb.textContent))) return false;
+  const llm = v => { if (window.__doc && load("sp_key", "") && isPro()) { msg(esc(v)); ask(); return true; } if (window.__spBypass) { window.__spBypass = 0; return false; } if (window.__greet.test(v) || KEEP.test(v)) return false; const lb = [...document.querySelectorAll("#lgchat .lgr.bot .lgb")].pop(); if (lb && ((lb.querySelector(".lgcard") && /রং|ডানা|নিয়ন|শেপ|ফন্ট|সিম্বল|ব্যাকগ্রাউন্ড|আরেকটা|colou?r|neon|shape|font/i.test(v)) || /লোগো বানাতে নিচের তথ্যগুলো/.test(lb.textContent))) return false;
     if (load("sp_key", "") && isPro()) { msg(esc(v)); ask(); return true; } if (navigator.onLine === false) return false; msg(esc(v)); askFree(v); return true; };
   const keyCard = `🔑 <b>আসল AI চালু করো</b><br>Anthropic API কী বসাও (<code>console.anthropic.com</code> থেকে পাবে)। কী শুধু তোমার ফোনেই থাকবে।<input type="password" id="mxk" placeholder="sk-ant-…" style="width:100%;margin-top:8px"><div class="lga"><button type="button" data-mx="savekey">✅ সেভ</button><button type="button" data-mx="delkey">🗑 কী মুছো</button></div><small>Sensi Pro 2.0 মডেলে চলবে, ইন্টারনেট লাগবে, আর প্রতি উত্তরে তোমার API অ্যাকাউন্ট থেকে সামান্য খরচ হবে।</small>`;
   const go = e => { const i = $("lgp"); if (!i || !$("aiwrap")) return; const v = i.value.trim(); if (!v) return;
@@ -4261,6 +4277,39 @@ window.addEventListener('click',e=>{
 },true);
 const m=$('cgsh');
 if(m)m.insertAdjacentHTML('beforeend','<button type="button" class="cgr" data-cg="vchat"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg><span>ভয়েস চ্যাট</span></button>');
+})();
+</script>
+<input type="file" id="spfile" accept=".pdf,.txt,.csv,.md,application/pdf,text/plain" hidden>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),f=$('spfile'),menu=$('cgsh');
+const note=t=>{const i=$('lgp');if(i){i.placeholder=t;i.focus();}};
+if(menu)menu.insertAdjacentHTML('beforeend','<button type="button" class="cgr" data-sp="file"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></svg><span>ফাইল (PDF / লেখা)</span></button>');
+f.addEventListener('change',()=>{
+ const x=f.files[0];f.value='';if(!x)return;
+ if(x.size>5e6){alert('ফাইলটি ৫ MB-এর ছোট হতে হবে');return;}
+ const pdf=/\.pdf$/i.test(x.name),r=new FileReader();
+ r.onload=()=>{window.__doc=pdf?{type:'document',source:{type:'base64',media_type:'application/pdf',data:r.result.split(',')[1]}}:{type:'text',text:'ফাইল '+x.name+':\n'+r.result.slice(0,60000)};note(x.name+' যুক্ত হয়েছে, প্রশ্ন লেখো');};
+ pdf?r.readAsDataURL(x):r.readAsText(x);
+});
+window.addEventListener('click',e=>{
+ if(e.target.closest('[data-sp="file"]')){menu.hidden=true;let k='';try{k=localStorage.getItem('sp_key')||'';}catch(_){}
+  if(!k||k==='""'){alert('ফাইল পড়াতে আগে /key দিয়ে Anthropic API key বসাও');return;}f.click();return;}
+ const u=e.target.closest('#lgchat .lgr.me .lgu');
+ if(u&&!u.querySelector('img')){const i=$('lgp');if(i&&!i.value){i.value=u.innerText.trim();i.dispatchEvent(new Event('input'));i.focus();}}
+});
+})();
+</script>
+<script>
+(()=>{
+const menu=document.getElementById('cgsh');if(!menu)return;
+menu.insertAdjacentHTML('beforeend','<button type="button" class="cgr" data-gk="1"><svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v4"/></svg><span>ফ্রি AI চালু করো</span></button>');
+window.addEventListener('click',e=>{
+ if(!e.target.closest('[data-gk]'))return;menu.hidden=true;
+ const k=prompt('aistudio.google.com থেকে পাওয়া Gemini API key বসাও (মুছতে - লেখো)');
+ if(k===null||!k.trim())return;
+ try{if(k.trim()==='-'){localStorage.removeItem('sp_gkey');alert('key মুছে ফেলা হয়েছে');}else{localStorage.setItem('sp_gkey',JSON.stringify(k.trim()));alert('key সেভ হয়েছে। এখন প্রশ্ন করো।');}}catch(_){alert('এখানে সেভ হচ্ছে না। সাইটটি Chrome-এ খোলো।');}
+},true);
 })();
 </script>
 </body>
