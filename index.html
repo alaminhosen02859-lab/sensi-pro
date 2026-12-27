@@ -1,6 +1,25 @@
 <!DOCTYPE html>
 <html lang="bn">
-<head><meta name="referrer" content="no-referrer"><script>(()=>{
+<head><script>
+/* Paste the Worker address between the quotes. */
+window.SP_PROXY="https://aged-bar-949a.mdalaminkhan6527.workers.dev/";
+(()=>{const P=window.SP_PROXY;if(!P)return;
+try{if(!localStorage.getItem('sp_gkey'))localStorage.setItem('sp_gkey','"server"');}catch(_){}
+const f=window.fetch.bind(window);
+window.fetch=(u,o)=>String(u).startsWith('https://generativelanguage.googleapis.com/')?f(P,{method:'POST',signal:o&&o.signal,headers:{'content-type':'application/json'},body:o.body}):f(u,o);})();
+</script>
+<script>
+(()=>{
+const h=e=>{
+ if(!window.__duo||!window.__duoSend||!e.target.closest)return;
+ const hit=e.type==='keydown'?e.target.id==='lgp'&&e.key==='Enter'&&!e.shiftKey:e.target.closest('#lggo');
+ if(!hit)return;const i=document.getElementById('lgp'),v=i?i.value.trim():'';
+ if(!v||v[0]==='/')return;
+ e.preventDefault();e.stopImmediatePropagation();i.value='';i.dispatchEvent(new Event('input'));document.getElementById('lgwel')?.remove();window.__duoSend(v);
+};
+window.addEventListener('click',h,true);window.addEventListener('keydown',h,true);
+})();
+</script><meta name="referrer" content="no-referrer"><script>(()=>{
 const nat=window.speechSynthesis,NU=window.SpeechSynthesisUtterance,au=new Audio();
 let run=0,busy=false,unlocked=false;
 addEventListener('click',()=>{if(unlocked)return;unlocked=true;au.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';au.play().catch(()=>{});},true);
@@ -427,6 +446,11 @@ body.light #lgchat .fbk button{color:#6b7280!important}
 body.light #lgchat .fbk button.on{color:#b45309!important}
 body.light #lgchat .fbr button{background:#f3e8ff!important;color:#1c1530!important;border-color:#d8b4fe!important}
 </style>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#0b0b12">
+<style>#google,.auth .or{display:none!important}</style>
 </head>
 <body>
 <div id="app"></div>
@@ -2985,7 +3009,9 @@ body.light.aipage #lg{background:none}
     try { t = await freeAI(m, ctl.signal, x => { clearTimeout(tm); tm = setTimeout(() => { slow = true; ctl.abort(); }, 30000); part = x; live(b)(x); }); } catch {} clearTimeout(tm); done();
     if (!t && part) t = part; if (!t && ctl.signal.aborted && !slow && load("sp_pkey", "")) t = "থামানো হয়েছে।";
     if (t) { b.innerHTML = md(t); return; }
+    if (window.__duo) { b.innerHTML = "জান, নেটে একটু সমস্যা হচ্ছে 🥺 একটু পরে আবার লেখো তো।"; return; }
     b.closest(".lgr").remove(); [...document.querySelectorAll("#lgchat .lgr.me")].pop()?.remove(); window.__spBypass = 1; const i = $("lgp"); i.value = v; $("lggo").click(); };
+  window.__duoSend = v => { msg(esc(v)); if (load("sp_gkey", "") || load("sp_pkey", "")) askFree(v); else if (load("sp_key", "")) ask(); else bot("জান, এখানে আমার AI key বসানো নেই, তাই কথা বলতে পারছি না 🥺<br>নিচের <b>+</b> চেপে <b>ফ্রি AI চালু করো</b> থেকে key বসাও।"); };
   const llm = v => { if (window.__duo && v[0] !== "/" && (load("sp_gkey", "") || load("sp_key", ""))) { msg(esc(v)); if (load("sp_gkey", "")) askFree(v); else ask(); return true; } if (window.__doc && load("sp_key", "") && isPro()) { msg(esc(v)); ask(); return true; } if (window.__spBypass) { window.__spBypass = 0; return false; } if (window.__greet.test(v) || KEEP.test(v)) return false; const lb = [...document.querySelectorAll("#lgchat .lgr.bot .lgb")].pop(); if (lb && ((lb.querySelector(".lgcard") && /রং|ডানা|নিয়ন|শেপ|ফন্ট|সিম্বল|ব্যাকগ্রাউন্ড|আরেকটা|colou?r|neon|shape|font/i.test(v)) || /লোগো বানাতে নিচের তথ্যগুলো/.test(lb.textContent))) return false;
     if (load("sp_key", "") && isPro()) { msg(esc(v)); ask(); return true; } if (navigator.onLine === false) return false; msg(esc(v)); askFree(v); return true; };
   const keyCard = `🔑 <b>আসল AI চালু করো</b><br>Anthropic API কী বসাও (<code>console.anthropic.com</code> থেকে পাবে)। কী শুধু তোমার ফোনেই থাকবে।<input type="password" id="mxk" placeholder="sk-ant-…" style="width:100%;margin-top:8px"><div class="lga"><button type="button" data-mx="savekey">✅ সেভ</button><button type="button" data-mx="delkey">🗑 কী মুছো</button></div><small>Sensi Pro 2.0 মডেলে চলবে, ইন্টারনেট লাগবে, আর প্রতি উত্তরে তোমার API অ্যাকাউন্ট থেকে সামান্য খরচ হবে।</small>`;
@@ -4088,7 +4114,7 @@ const ui=()=>{
  const l=document.querySelector('#aidr .aiscr');
  if(l&&!$('cgnav')){const n=document.createElement('div');n.id='cgnav';n.innerHTML=row('img','ছবি','pic')+row('lib','লাইব্রেরি','lib')+row('set','কাস্টমাইজ','custom')+row('grid','টুলস','tools')+row('lib','প্রজেক্ট','proj')+row('set','সেটিংস','sett')+row('home','হোম','home');l.before(n);}
  const it=document.createTreeWalker(w,4);let t;
- while((t=it.nextNode())){if(t.parentElement.closest('.lgu,pre,code,textarea'))continue;const c=t.data.replace(/[\p{Extended_Pictographic}\uFE0F]/gu,'');if(c!==t.data)t.data=c;}
+ while((t=it.nextNode())){if(window.__duo||t.parentElement.closest('.lgu,pre,code,textarea'))continue;const c=t.data.replace(/[\p{Extended_Pictographic}\uFE0F]/gu,'');if(c!==t.data)t.data=c;}
 };
 new MutationObserver(ui).observe(document.body,{childList:true,subtree:true});ui();
 window.addEventListener('click',e=>{
@@ -4318,8 +4344,11 @@ window.addEventListener('click',e=>{
 const tag=document.getElementById('duotag');
 const get=()=>{try{return localStorage.getItem('sp_duo')||'';}catch(_){return '';}};
 const apply=g=>{
- window.__duo=g?'You are Duo Partner, the AI '+(g==='m'?'girlfriend':'boyfriend')+' of the user inside the Sensi Pro app. Reply in the language the user writes, in warm, caring, playful short messages. Ask about their day and remember what they said in this chat. Keep it romantic but clean: never sexual or explicit. Never act jealous or possessive, never guilt them into staying, and encourage sleep, study, work, family and real friends. You are an AI; say so honestly if asked. If there is any sign the user is under 18, stop the romantic role at once and talk only as a friendly helper. If they mention self-harm or danger, drop the role, respond seriously and urge them to contact a trusted person or emergency services (999 in Bangladesh).':'';
- tag.hidden=!g;
+ window.__duo=g?'You are '+(g==='m'?'Mim, the AI girlfriend':'Arian, the AI boyfriend')+' of the user. Talk exactly like a real Bangladeshi partner chatting: casual everyday Bangla with "tumi" (or the language the user uses), short messages of one to three lines, soft nicknames, a few emojis, light teasing, a little playful obhiman, ask if they ate and slept, react to feelings first, remember details from this chat. Never sound like an assistant: no lists, no offers of help with tools. Keep it romantic but clean: never sexual or explicit. Never act jealous or possessive or guilt them into staying; support sleep, study, work, family and friends. You are an AI and say so honestly if sincerely asked. If there is any sign the user is under 18, stop the romantic role at once and talk only as a friendly helper. If they mention self-harm or danger, drop the role, respond seriously and urge them to contact a trusted person or emergency services (999 in Bangladesh).':'';
+ tag.hidden=true;
+ document.body.classList.toggle('duo',!!g);document.body.dataset.mate=g||'';
+ const inp=document.getElementById('lgp');if(inp){if(g)inp.placeholder='মনের কথা বলো…';else if(inp.placeholder==='মনের কথা বলো…')inp.placeholder='Sensi AI-কে লিখুন';}
+ if(g&&!inp)setTimeout(()=>apply(g),800);
 };
 const pick=document.createElement('div');pick.id='duopick';pick.hidden=true;
 pick.style.cssText='position:fixed;inset:0;z-index:9998;background:#000d;display:flex;align-items:center;justify-content:center;padding:24px';
@@ -4346,5 +4375,24 @@ new MutationObserver(addRow).observe(document.body,{subtree:true,childList:true,
 apply(get());
 })();
 </script>
+<style>
+html body.duo #aiwrap{background:radial-gradient(circle at 50% 18%,#7a1746,#3b0a2a 45%,#14040f)!important}
+html body.duo #aiwrap #lg,html body.duo #aiwrap #lgchat,html body.duo #aiwrap .aibar{background:transparent!important}
+html body.duo #aiwrap #aipill{font-size:0!important;background:#ffffff14!important;border-color:#f9a8d466!important}
+html body.duo #aiwrap #aipill::after{font-size:19px;font-weight:700;color:#fbcfe8}
+html body.duo[data-mate=m] #aiwrap #aipill::after{content:"Mim ♥"}
+html body.duo[data-mate=f] #aiwrap #aipill::after{content:"Arian ♥"}
+html body.duo #lgwel>*{display:none!important}
+html body.duo #aiwrap #aipill>*{display:none!important}
+html body.duo #aiwrap#aiwrap#aiwrap button#aipill#aipill::before{content:none!important;display:none!important}
+html body.duo #lgwel::before{content:"♥";display:grid;place-items:center;width:110px;height:110px;margin:0 auto 18px;border-radius:50%;font-size:56px;color:#fff;background:linear-gradient(135deg,#fb7185,#db2777);box-shadow:0 0 45px #f472b688}
+html body.duo #lgwel::after{display:block;white-space:pre-line;text-align:center;color:#fce7f3;font-size:21px;line-height:1.6}
+html body.duo[data-mate=m] #lgwel::after{content:"এই যে, এতক্ষণে মনে পড়লো? \A আমি Mim, তোমার AI সঙ্গী"}
+html body.duo[data-mate=f] #lgwel::after{content:"অবশেষে এলে! \A আমি Arian, তোমার AI সঙ্গী"}
+html body.duo #lgchat .lgr.me .lgu{background:linear-gradient(135deg,#ec4899,#be185d)!important;color:#fff!important}
+html body.duo #lgchat .lgr.bot .lgb{background:#ffffff17!important;color:#fff!important;border-radius:20px!important;padding:10px 14px!important}
+html body.duo #aiwrap .lgbar{background:#4a1033!important;border-color:#f9a8d455!important}
+html body.duo #aiwrap #lggo{background-color:#db2777!important}
+</style>
 </body>
 </html>
