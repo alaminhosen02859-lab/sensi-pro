@@ -2955,7 +2955,7 @@ body.light.aipage #lg{background:none}
 
   // ---------- আসল AI (Claude API) ----------
   const KEEP = /^(\/|সেনসি জেনারেট|ক্যালকুলেটর|calc|[\d০-৯\s+\-*/().%×÷=]+$)|পরের নামাজ|গেমিং টিপস|বায়ো|নাম আইডিয়া|মনে রাখ|আমার তথ্য|ভুলে যাও|ডিপিআই|\bdpi\b|কোচ|স্ক্রিনশট|সেনসি ম্যাচ|শেয়ার|লোগো|logo|ডিজাইন/i;
-  const SYS = () => `${window.__style || ""}Never use emojis. ${window.__think ? "Reason carefully step by step before answering. " : ""}Talk naturally and warmly. Greet back to a greeting; never create a logo unless the user asks for one. Answer like a top professional assistant: give the direct answer first, then short headings, numbered steps or bullets when useful; ask one question if the request is unclear; remember the conversation; no filler. You are Sensi AI, the built-in assistant of the Sensi Pro app (made by MD Alamin Hosen; it has Free Fire sensitivity tools, logo maker, Islamic tools). Reply in the user's language (Bengali by default), clearly and accurately. If you are not sure of a fact, say so instead of guessing. Answer the question directly and completely, like ChatGPT: give the answer first, no unnecessary clarifying questions, when asked for code, reply with complete, working code inside a markdown fenced code block that names the language, then a short explanation in Bengali; prefer correct, modern, runnable code. Keep it clear for a phone screen; use **bold** and "- " lists sparingly. Mirror the user's emojis and symbols in your reply. Never invent facts or numbers; if unsure, say you are not sure. Now: ${new Date().toLocaleString("en-GB")}.`;
+  const SYS = () => window.__duo || `${window.__style || ""}Never use emojis. ${window.__think ? "Reason carefully step by step before answering. " : ""}Talk naturally and warmly. Greet back to a greeting; never create a logo unless the user asks for one. Answer like a top professional assistant: give the direct answer first, then short headings, numbered steps or bullets when useful; ask one question if the request is unclear; remember the conversation; no filler. You are Sensi AI, the built-in assistant of the Sensi Pro app (made by MD Alamin Hosen; it has Free Fire sensitivity tools, logo maker, Islamic tools). Reply in the user's language (Bengali by default), clearly and accurately. If you are not sure of a fact, say so instead of guessing. Answer the question directly and completely, like ChatGPT: give the answer first, no unnecessary clarifying questions, when asked for code, reply with complete, working code inside a markdown fenced code block that names the language, then a short explanation in Bengali; prefer correct, modern, runnable code. Keep it clear for a phone screen; use **bold** and "- " lists sparingly. Mirror the user's emojis and symbols in your reply. Never invent facts or numbers; if unsure, say you are not sure. Now: ${new Date().toLocaleString("en-GB")}.`;
   const md = t => { const bl = []; let x = String(t).replace(/```(\w*)\n?([\s\S]*?)```/g, (_, l, c) => { bl.push(window.__cb(l, c.replace(/\n$/, ""))); return "\u0000" + (bl.length - 1) + "\u0000"; });
     x = esc(x).replace(/^#{1,4}\s*(.+)$/gm, "<b>$1</b>").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`\n]+)`/g, "<code>$1</code>").replace(/^\s*[-*] /gm, "• ").replace(/\n/g, "<br>");
     return x.replace(/\u0000(\d+)\u0000/g, (_, i) => bl[i]); };
@@ -2986,7 +2986,7 @@ body.light.aipage #lg{background:none}
     if (!t && part) t = part; if (!t && ctl.signal.aborted && !slow && load("sp_pkey", "")) t = "থামানো হয়েছে।";
     if (t) { b.innerHTML = md(t); return; }
     b.closest(".lgr").remove(); [...document.querySelectorAll("#lgchat .lgr.me")].pop()?.remove(); window.__spBypass = 1; const i = $("lgp"); i.value = v; $("lggo").click(); };
-  const llm = v => { if (window.__doc && load("sp_key", "") && isPro()) { msg(esc(v)); ask(); return true; } if (window.__spBypass) { window.__spBypass = 0; return false; } if (window.__greet.test(v) || KEEP.test(v)) return false; const lb = [...document.querySelectorAll("#lgchat .lgr.bot .lgb")].pop(); if (lb && ((lb.querySelector(".lgcard") && /রং|ডানা|নিয়ন|শেপ|ফন্ট|সিম্বল|ব্যাকগ্রাউন্ড|আরেকটা|colou?r|neon|shape|font/i.test(v)) || /লোগো বানাতে নিচের তথ্যগুলো/.test(lb.textContent))) return false;
+  const llm = v => { if (window.__duo && v[0] !== "/" && (load("sp_gkey", "") || load("sp_key", ""))) { msg(esc(v)); if (load("sp_gkey", "")) askFree(v); else ask(); return true; } if (window.__doc && load("sp_key", "") && isPro()) { msg(esc(v)); ask(); return true; } if (window.__spBypass) { window.__spBypass = 0; return false; } if (window.__greet.test(v) || KEEP.test(v)) return false; const lb = [...document.querySelectorAll("#lgchat .lgr.bot .lgb")].pop(); if (lb && ((lb.querySelector(".lgcard") && /রং|ডানা|নিয়ন|শেপ|ফন্ট|সিম্বল|ব্যাকগ্রাউন্ড|আরেকটা|colou?r|neon|shape|font/i.test(v)) || /লোগো বানাতে নিচের তথ্যগুলো/.test(lb.textContent))) return false;
     if (load("sp_key", "") && isPro()) { msg(esc(v)); ask(); return true; } if (navigator.onLine === false) return false; msg(esc(v)); askFree(v); return true; };
   const keyCard = `🔑 <b>আসল AI চালু করো</b><br>Anthropic API কী বসাও (<code>console.anthropic.com</code> থেকে পাবে)। কী শুধু তোমার ফোনেই থাকবে।<input type="password" id="mxk" placeholder="sk-ant-…" style="width:100%;margin-top:8px"><div class="lga"><button type="button" data-mx="savekey">✅ সেভ</button><button type="button" data-mx="delkey">🗑 কী মুছো</button></div><small>Sensi Pro 2.0 মডেলে চলবে, ইন্টারনেট লাগবে, আর প্রতি উত্তরে তোমার API অ্যাকাউন্ট থেকে সামান্য খরচ হবে।</small>`;
   const go = e => { const i = $("lgp"); if (!i || !$("aiwrap")) return; const v = i.value.trim(); if (!v) return;
@@ -4310,6 +4310,40 @@ window.addEventListener('click',e=>{
  if(k===null||!k.trim())return;
  try{if(k.trim()==='-'){localStorage.removeItem('sp_gkey');alert('key মুছে ফেলা হয়েছে');}else{localStorage.setItem('sp_gkey',JSON.stringify(k.trim()));alert('key সেভ হয়েছে। এখন প্রশ্ন করো।');}}catch(_){alert('এখানে সেভ হচ্ছে না। সাইটটি Chrome-এ খোলো।');}
 },true);
+})();
+</script>
+<div id="duotag" hidden style="position:fixed;left:50%;transform:translateX(-50%);top:calc(68px + env(safe-area-inset-top,0px));z-index:90;background:#831843;color:#fff;border-radius:99px;padding:4px 14px;font-size:13px;white-space:nowrap">Duo Partner AI চালু</div>
+<script>
+(()=>{
+const tag=document.getElementById('duotag');
+const get=()=>{try{return localStorage.getItem('sp_duo')||'';}catch(_){return '';}};
+const apply=g=>{
+ window.__duo=g?'You are Duo Partner, the AI '+(g==='m'?'girlfriend':'boyfriend')+' of the user inside the Sensi Pro app. Reply in the language the user writes, in warm, caring, playful short messages. Ask about their day and remember what they said in this chat. Keep it romantic but clean: never sexual or explicit. Never act jealous or possessive, never guilt them into staying, and encourage sleep, study, work, family and real friends. You are an AI; say so honestly if asked. If there is any sign the user is under 18, stop the romantic role at once and talk only as a friendly helper. If they mention self-harm or danger, drop the role, respond seriously and urge them to contact a trusted person or emergency services (999 in Bangladesh).':'';
+ tag.hidden=!g;
+};
+const pick=document.createElement('div');pick.id='duopick';pick.hidden=true;
+pick.style.cssText='position:fixed;inset:0;z-index:9998;background:#000d;display:flex;align-items:center;justify-content:center;padding:24px';
+const bs='width:100%;margin:8px 0 0;padding:14px;border-radius:99px;border:0;font-size:17px;color:#fff;';
+pick.innerHTML='<div style="background:#1b1233;color:#fff;border-radius:24px;padding:22px;width:100%;max-width:320px;text-align:center"><b style="font-size:19px">Duo Partner AI</b><p>তুমি কে? বেছে নিলে ধরে নেওয়া হবে তোমার বয়স ১৮+।</p><button type="button" data-g="m" style="'+bs+'background:#2563eb">Male</button><button type="button" data-g="f" style="'+bs+'background:#db2777">Female</button><button type="button" data-g="x" style="'+bs+'background:#333">বাতিল</button></div>';
+document.body.appendChild(pick);
+document.head.insertAdjacentHTML('beforeend','<style>#duopick[hidden]{display:none!important}</style>');
+const addRow=()=>{
+ const md=document.getElementById('aimd');if(!md||md.hidden||md.querySelector('[data-duo]'))return;
+ md.insertAdjacentHTML('beforeend','<button type="button" class="aimo'+(get()?' on':'')+'" data-duo="1"><span class="aimi std" style="background:#db2777;color:#fff;font-size:22px;display:grid;place-items:center">♥</span><span class="aimt"><b>Duo Partner AI'+(get()?' ✓':'')+'</b><small>ভার্চুয়াল সঙ্গী, গল্প ও খোঁজখবর (১৮+)</small></span></button>');
+ if(get())md.querySelectorAll('[data-m]').forEach(x=>x.classList.remove('on'));
+};
+window.addEventListener('click',e=>{
+ const g=e.target.closest('#duopick [data-g]');
+ if(g){pick.hidden=true;if(g.dataset.g==='x')return;
+  try{localStorage.setItem('sp_duo',g.dataset.g);apply(g.dataset.g);document.getElementById('ainew')?.click();
+   if(!localStorage.getItem('sp_gkey')&&!localStorage.getItem('sp_key'))alert('কথা বলতে আগে + → ফ্রি AI চালু করো থেকে key বসাও');
+  }catch(_){alert('এখানে চালু হচ্ছে না। সাইটটি Chrome-এ খোলো।');}
+  return;}
+ if(e.target.closest('[data-duo]')){const bg=document.getElementById('aimdbg');bg&&bg.click();pick.hidden=false;return;}
+ if(e.target.closest('#aimd [data-m]')){try{localStorage.removeItem('sp_duo');}catch(_){}apply('');return;}
+ if(e.target.closest('#aipill'))setTimeout(addRow,0);
+},true);
+apply(get());
 })();
 </script>
 </body>
