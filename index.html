@@ -4329,7 +4329,7 @@ document.body.appendChild(pick);
 document.head.insertAdjacentHTML('beforeend','<style>#duopick[hidden]{display:none!important}</style>');
 const addRow=()=>{
  const md=document.getElementById('aimd');if(!md||md.hidden||md.querySelector('[data-duo]'))return;
- md.insertAdjacentHTML('beforeend','<button type="button" class="aimo'+(get()?' on':'')+'" data-duo="1"><span class="aimi std" style="background:#db2777;color:#fff;font-size:22px;display:grid;place-items:center">♥</span><span class="aimt"><b>Duo Partner AI'+(get()?' ✓':'')+'</b><small>ভার্চুয়াল সঙ্গী, গল্প ও খোঁজখবর (১৮+)</small></span></button>');
+ md.insertAdjacentHTML('beforeend','<button type="button" class="aimo'+(get()?' on':'')+'" data-duo="1"><span class="aimi std" style="background:#db2777;color:#fff;font-size:22px;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 20S4 15 4 9a4 4 0 018-1 4 4 0 018 1c0 6-8 11-8 11z"/></svg></span><span class="aimt"><b>Duo Partner AI'+(get()?' ✓':'')+'</b><small>ভার্চুয়াল সঙ্গী, গল্প ও খোঁজখবর (১৮+)</small></span></button>');
  if(get())md.querySelectorAll('[data-m]').forEach(x=>x.classList.remove('on'));
 };
 window.addEventListener('click',e=>{
@@ -4341,8 +4341,8 @@ window.addEventListener('click',e=>{
   return;}
  if(e.target.closest('[data-duo]')){const bg=document.getElementById('aimdbg');bg&&bg.click();pick.hidden=false;return;}
  if(e.target.closest('#aimd [data-m]')){try{localStorage.removeItem('sp_duo');}catch(_){}apply('');return;}
- if(e.target.closest('#aipill'))setTimeout(addRow,0);
-},true);
+ },true);
+new MutationObserver(addRow).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});
 apply(get());
 })();
 </script>
