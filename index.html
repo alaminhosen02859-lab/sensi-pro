@@ -42,6 +42,127 @@ const f=window.fetch.bind(window);
 window.fetch=(u,o)=>String(u).startsWith('https://generativelanguage.googleapis.com/')?f(P,{method:'POST',signal:o&&o.signal,headers:{'content-type':'application/json'},body:o.body}):f(u,o);})();
 </script>
 <script>
+/* Partner memory: kept only on this device, per account. */
+(()=>{
+const f=window.fetch.bind(window);
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d;}catch(_){return d;}};
+const key=()=>{let g='',who='';try{g=localStorage.getItem('sp_duo')||'';}catch(_){}who=get('account',{})?.email||'';return 'sp_mem_'+g+'_'+who;};
+const load=k=>{const m=get(k,{});return {facts:Array.isArray(m.facts)?m.facts:[],log:Array.isArray(m.log)?m.log:[],n:m.n||0};};
+const save=(k,m)=>{try{localStorage.setItem(k,JSON.stringify(m));}catch(_){}};
+const read=t=>{let out='';for(const l of t.split('\n'))if(l.startsWith('data:'))try{out+=(JSON.parse(l.slice(5)).candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');}catch(_){}return out.trim();};
+let gen=0;
+async function learn(k,url,headers){
+ const g=gen,m=load(k),talk=m.log.slice(-10).map(x=>(x.r==='u'?'User: ':'Partner: ')+x.t).join('\n');
+ const r=await f(url,{method:'POST',headers,body:JSON.stringify({contents:[{role:'user',parts:[{text:'Update the memory list about the user. Keep only lasting facts the USER stated about themselves (name, nickname they like, age, likes, dislikes, work or study, important people, plans, important dates). Never store passwords, codes or money details. If the user asked to forget something, remove it. Write short Bangla items, at most 30. Answer with a JSON array of strings only.\n\nOld list: '+JSON.stringify(m.facts)+'\n\nRecent chat:\n'+talk}]}]})});
+ if(!r.ok)return;
+ const a=read(await r.text()).match(/\[[\s\S]*\]/);if(!a)return;
+ const list=JSON.parse(a[0]);if(g!==gen||!Array.isArray(list))return;
+ const now=load(k);now.facts=list.filter(x=>typeof x==='string'&&x.trim()).slice(0,30);save(k,now);
+}
+window.fetch=(u,o)=>{
+ let b;
+ try{if(window.__duo&&String(u).startsWith('https://generativelanguage.googleapis.com/')){b=JSON.parse(o.body);if(b.system_instruction?.parts?.[0]?.text!==window.__duo)b=null;}}catch(_){b=null;}
+ if(!b)return f(u,o);
+ const k=key(),m=load(k),g=gen;
+ const here=new Set(b.contents.flatMap(c=>c.parts.map(p=>p.text)));
+ const old=m.log.filter(x=>!here.has(x.t)).slice(-12).map(x=>(x.r==='u'?'User: ':'You: ')+x.t.slice(0,200)).join('\n');
+ let extra='';
+ if(m.facts.length)extra+='\n\nThings you remember about the user (use them naturally, do not recite the list):\n- '+m.facts.join('\n- ');
+ if(old)extra+='\n\nFrom earlier chats:\n'+old;
+ b.system_instruction.parts[0].text+=extra;
+ const last=b.contents[b.contents.length-1],said=last&&last.role==='user'?last.parts.map(p=>p.text).join(' '):'';
+ return f(u,{...o,body:JSON.stringify(b)}).then(r=>{
+  if(r.ok&&said)r.clone().text().then(t=>{const reply=read(t);if(!reply||g!==gen)return;
+   const n=load(k);n.log.push({r:'u',t:said.slice(0,500)},{r:'a',t:reply.slice(0,500)});n.log=n.log.slice(-40);n.n++;save(k,n);
+   if(n.n%3===0||/আমার|আমি|মনে রাখ|ভুলে যা|\b(my|i am|i'm|remember|forget)\b/i.test(said))return learn(k,u,o.headers);}).catch(()=>{});
+  return r;});
+};
+let btn=null,box=null;
+function panel(){
+ box&&box.remove();const k=key(),m=load(k);
+ box=document.createElement('div');box.id='spmembox';box.style.cssText='position:fixed;inset:0;z-index:100001;background:#000d;display:flex;align-items:center;justify-content:center;padding:20px';
+ const card=document.createElement('div');card.style.cssText='background:#1f1020;color:#fff;border-radius:20px;padding:18px;width:100%;max-width:360px;max-height:75vh;overflow:auto';
+ const el=(tag,text,css,fn)=>{const e=document.createElement(tag);e.textContent=text;e.style.cssText=css;if(fn){e.type='button';e.onclick=fn;}return e;};
+ card.append(el('h3','💗 মনে রাখা কথা','margin:0 0 8px'),el('p','শুধু এই ফোনেই সেভ থাকে।','margin:0 0 10px;opacity:.7;font-size:13px'));
+ if(!m.facts.length)card.append(el('p','এখনো কিছু মনে রাখা হয়নি। নিজের কথা বলো।','opacity:.8'));
+ const css='width:auto;margin:0;border:0;border-radius:99px;color:#fff;padding:6px 12px;';
+ m.facts.forEach((x,i)=>{const row=el('div','','display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #fff2');
+  row.append(el('span',x,''),el('button','✕',css+'background:#444',()=>{const n=load(k);n.facts=n.facts.filter(y=>y!==x);n.log=[];gen++;save(k,n);panel();}));card.append(row);});
+ const foot=el('div','','display:flex;gap:10px;justify-content:flex-end;margin-top:14px');
+ foot.append(el('button','সব ভুলে যাও',css+'background:#dc2626',()=>{if(confirm('সব মেমরি মুছে যাবে?')){gen++;localStorage.removeItem(k);panel();}}),el('button','বন্ধ',css+'background:#555',()=>{box.remove();box=null;}));
+ card.append(foot);box.append(card);document.body.appendChild(box);
+}
+setInterval(()=>{
+ if(!document.body)return;
+ const i=document.getElementById('lgp'),on=!!window.__duo&&!!i&&i.offsetParent!==null;
+ if(on&&!btn){btn=document.createElement('button');btn.type='button';btn.id='spmembtn';btn.textContent='💗 মেমরি';
+  btn.style.cssText='position:fixed;right:108px;top:calc(16px + env(safe-area-inset-top,0px));z-index:90;width:auto;margin:0;padding:6px 10px;white-space:nowrap;border:0;border-radius:99px;background:#831843;color:#fff;font-size:13px';
+  btn.onclick=panel;document.body.appendChild(btn);}
+ if(btn)btn.hidden=!on;
+},700);
+})();
+</script>
+<script>
+/* In-app voice input: record here, let Gemini write it out. Replaces the browser speech service, which fails inside app/webview. */
+(()=>{
+const AC=window.AudioContext||window.webkitAudioContext;
+if(!window.MediaRecorder||!navigator.mediaDevices||!AC)return;
+const URL_='https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:streamGenerateContent?alt=sse';
+let active=null,pill=null;
+const show=t=>{if(!t){pill&&pill.remove();pill=null;return;}
+ if(!pill){pill=document.createElement('button');pill.type='button';pill.id='spmicpill';
+  pill.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:150px;z-index:100000;width:auto;max-width:90vw;margin:0;padding:10px 18px;border:0;border-radius:99px;background:#dc2626;color:#fff;font-size:15px';
+  pill.onclick=e=>{e.stopPropagation();active&&active.stop();};document.body.appendChild(pill);}
+ pill.textContent=t;};
+const flash=t=>{show(t);const p=pill;setTimeout(()=>{if(pill===p&&!active)show('');},3500);};
+const wav=async blob=>{const c=new AC();let buf;try{buf=await c.decodeAudioData(await blob.arrayBuffer());}finally{c.close();}
+ const o=new OfflineAudioContext(1,Math.max(1,Math.ceil(buf.duration*16000)),16000),s=o.createBufferSource();s.buffer=buf;s.connect(o.destination);s.start();
+ const d=(await o.startRendering()).getChannelData(0),v=new DataView(new ArrayBuffer(44+d.length*2)),w=(i,t)=>[...t].forEach((ch,k)=>v.setUint8(i+k,ch.charCodeAt(0)));
+ w(0,'RIFF');v.setUint32(4,36+d.length*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,d.length*2,true);
+ for(let i=0;i<d.length;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]))*32767,true);
+ return new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.readAsDataURL(new Blob([v]));});};
+const write=async data=>{const r=await fetch(URL_,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':JSON.parse(localStorage.getItem('sp_gkey')||'""')},
+ body:JSON.stringify({contents:[{role:'user',parts:[{text:'Transcribe exactly what is spoken. Write Bangla speech in Bangla script and English in English. Output only the spoken words. If there is no clear speech, output [NONE].'},{inlineData:{mimeType:'audio/wav',data}}]}]})});
+ if(!r.ok)throw new Error(r.status);
+ let out='';for(const l of (await r.text()).split('\n'))if(l.startsWith('data:'))try{out+=(JSON.parse(l.slice(5)).candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');}catch(_){}
+ return out.trim();};
+class Rec{
+ start(){
+  if(active){const a=active;a.stop();setTimeout(()=>this.onend&&this.onend(),0);return;}
+  active=this;this.dead=false;this.stopped=false;this.chunks=[];show('🎙️ চালু হচ্ছে…');this.run();
+ }
+ async run(){
+  let stream;
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:true});}
+  catch(_){return this.fail('not-allowed','মাইকের অনুমতি দাও');}
+  if(this.dead||this.stopped){stream.getTracks().forEach(t=>t.stop());return this.done();}
+  const mr=this.mr=new MediaRecorder(stream),ctx=new AC(),an=ctx.createAnalyser();an.fftSize=1024;ctx.createMediaStreamSource(stream).connect(an);ctx.resume&&ctx.resume();
+  const d=new Float32Array(an.fftSize),t0=Date.now();let spoke=0,quiet=0,floor=1;
+  const tick=setInterval(()=>{an.getFloatTimeDomainData(d);const v=Math.sqrt(d.reduce((a,x)=>a+x*x,0)/d.length),now=Date.now();
+   floor=Math.min(floor,Math.max(v,.003));
+   if(v>Math.max(.02,floor*3)){spoke=now;quiet=0;}else if(spoke&&!quiet)quiet=now;
+   if((quiet&&now-quiet>1800)||now-t0>60000||(!spoke&&now-t0>10000))this.stop();},100);
+  mr.ondataavailable=e=>e.data.size&&this.chunks.push(e.data);
+  mr.onstop=async()=>{clearInterval(tick);ctx.close();stream.getTracks().forEach(t=>t.stop());
+   if(this.dead)return this.done();
+   show('⏳ লেখা হচ্ছে…');
+   try{const text=await write(await wav(new Blob(this.chunks,{type:mr.mimeType})));
+    if(this.dead)return this.done();
+    if(!text||text.includes('[NONE]'))return this.fail('no-speech','কিছু শুনতে পাইনি, আবার বলো');
+    const res=[[{transcript:text}]];res[0].isFinal=true;this.onresult&&this.onresult({results:res,resultIndex:0});this.done();
+   }catch(_){this.fail('network','ভয়েস লেখা গেল না, আবার চেষ্টা করো');}
+  };
+  mr.start();show('🎙️ শুনছি… থামাতে চাপো');
+ }
+ stop(){this.stopped=true;if(this.mr&&this.mr.state!=='inactive')this.mr.stop();}
+ abort(){this.dead=true;this.stop();if(active===this){active=null;show('');}}
+ done(){if(active===this){active=null;show('');}this.onend&&this.onend();}
+ fail(error,msg){if(active===this)active=null;if(!this.dead){flash(msg);this.onerror&&this.onerror({error});}this.onend&&this.onend();}
+}
+window.SpeechRecognition=window.webkitSpeechRecognition=Rec;
+})();
+</script>
+<script>
 (()=>{
 const h=e=>{
  if(!window.__duo||!window.__duoSend||!e.target.closest)return;
