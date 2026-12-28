@@ -4651,5 +4651,32 @@ $('wsg').onclick=()=>{
 };
 })();
 </script>
+<style>html body:not([data-mode=duo]) #cgsh [data-pg]{display:none!important}
+#sppgx{position:fixed;inset:0;z-index:9996;background:#230a1a;color:#fff;overflow-y:auto;padding:18px;text-align:center}#sppgx[hidden]{display:none}
+#sppgx button,#sppgx textarea,#sppgx select{display:block!important;position:static!important;height:auto!important;min-height:50px!important;opacity:1!important;visibility:visible!important;width:100%;box-sizing:border-box;margin:6px 0;padding:13px;border-radius:14px;border:1px solid #f472b655;background:#4a1033;color:#fff;font-size:16px}#sppgx img{max-width:100%;border-radius:18px;margin-top:10px}</style>
+<div id="sppgx" hidden><button type="button" id="sppgxx">← ফিরে যাও</button><h2>ছবি বানাও</h2><select id="sppgsx"><option value="p">Professional</option><option value="r">Romantic</option></select><textarea id="sppgtx" rows="3" maxlength="300" placeholder="কেমন ছবি চাও? ইংরেজিতে লিখলে ভালো হয়"></textarea><button type="button" id="sppggx">তৈরি করো</button><div id="sppgmx" aria-live="polite"></div><img id="sppgix" alt="তৈরি করা ছবি" hidden></div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),menu=$('cgsh');if(!menu)return;
+menu.insertAdjacentHTML('beforeend','<button type="button" class="cgr" data-pg="1"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4"/></svg><span>সঙ্গীর সাথে ছবি বানাও</span></button>');
+const bad=/nude|naked|nsfw|sex|porn|hot|seductive|lingerie|bikini|underwear|breast|cleavage|kiss.*bed|child|kid|teen|school|minor|নগ্ন|সেক্স|হট|যৌন|শিশু|বাচ্চা/i;
+window.addEventListener('click',e=>{if(e.target.closest('[data-pg]')){menu.hidden=true;$('sppgx').hidden=false;}},true);
+$('sppgxx').onclick=()=>{$('sppgx').hidden=true;};
+$('sppggx').onclick=async()=>{
+ const t=$('sppgtx').value.trim(),m=$('sppgmx');
+ if(!t){m.textContent='আগে লেখো কেমন ছবি চাও।';return;}
+ if(bad.test(t)){m.textContent='এই ধরনের ছবি বানানো যাবে না।';return;}
+ let k='';try{k=JSON.parse(localStorage.getItem('sp_pkey')||'""');}catch(_){}
+ if(!k){k=(prompt('enter.pollinations.ai থেকে পাওয়া publishable key (pk_...) বসাও')||'').trim();if(!k.startsWith('pk_')){m.textContent='pk_ দিয়ে শুরু হওয়া key লাগবে।';return;}try{localStorage.setItem('sp_pkey',JSON.stringify(k));}catch(_){}}
+ const style=$('sppgsx').value==='r'?'warm romantic illustration, golden hour, wholesome':'clean professional studio portrait, business style';
+ const q=style+', '+t+', fictional adults only, fully clothed, modest, non-sexual';
+ $('sppggx').disabled=true;m.textContent='ছবি তৈরি হচ্ছে…';$('sppgix').hidden=true;
+ try{const r=await fetch('https://gen.pollinations.ai/image/'+encodeURIComponent(q)+'?model=flux&safe=true&seed='+Date.now()%1e6,{headers:{authorization:'Bearer '+k}});
+  if(!r.ok)throw new Error(r.status);$('sppgix').src=URL.createObjectURL(await r.blob());$('sppgix').hidden=false;m.textContent='ছবিতে চেপে ধরে সেভ করো।';}
+ catch(err){m.textContent='ছবি তৈরি হয়নি ('+err.message+')। key, ক্রেডিট আর ইন্টারনেট দেখো।';}
+ $('sppggx').disabled=false;
+};
+})();
+</script>
 </body>
 </html>
