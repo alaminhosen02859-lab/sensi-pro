@@ -4679,30 +4679,61 @@ $('sppggx').onclick=async()=>{
 })();
 </script>
 <style>html body #cgsh [data-pg]{display:none!important}#lgchat img.duopic{display:block;width:100%;max-width:320px;border-radius:14px}</style>
+<style>.dload{width:240px;max-width:100%;text-align:center}.dbox{height:240px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(110deg,#ffffff0d 30%,#ffffff2e 50%,#ffffff0d 70%);background-size:200% 100%;animation:dsh 1.4s linear infinite}.dbox b{font-size:34px}@keyframes dsh{to{background-position:-200% 0}}.dbar{height:8px;margin-top:8px;border-radius:8px;background:#ffffff22;overflow:hidden}.dbar i{display:block;height:100%;width:0;background:#ec4899;transition:width .25s}.dbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.dbtns button{margin:0;padding:10px 6px;border-radius:12px;border:1px solid #f472b666;background:#ffffff14;color:inherit;font-size:14px}</style>
 <script>
 (()=>{
 const read=k=>{try{return JSON.parse(localStorage.getItem(k)||'""');}catch(_){return '';}};
 const bad=/দুষ্ট|নগ্ন|সেক্স|হট|যৌন|শিশু|বাচ্চা|nude|naked|nsfw|sex|porn|\bhot\b|naughty|seductive|lingerie|bikini|cleavage|child|\bkid|teen|school/i;
+const SC_F=['wearing an elegant red saree, rooftop at golden hour, soft smile','holding a bouquet of red roses, warm fairy lights, shy smile','candlelight dinner, pretty salwar kameez, looking lovingly at camera','holding an umbrella in gentle monsoon rain, blue saree, sweet smile','walking in a flower garden at sunset, pastel dress, happy smile'];
+const SC_M=['wearing a neat panjabi, rooftop at golden hour, warm smile','holding a bouquet of red roses, warm fairy lights','candlelight dinner, smart shirt, looking lovingly at camera','holding an umbrella in gentle monsoon rain, sweet smile','in a flower garden at sunset, holding a single rose'];
+const BTN=[['save','⬇️ সেভ'],['share','📤 শেয়ার'],['view','🔍 বড় করো'],['again','🔄 আরেকটা']];
+async function make(b,v){
+ if(b.dataset.busy)return;b.dataset.busy=1;
+ const old=b.innerHTML;let p=0;
+ b.innerHTML='<div class="dload"><div class="dbox"><b>0%</b></div><small>ছবি বানাচ্ছি…</small><div class="dbar"><i></i></div></div>';
+ const show=n=>{const t=b.querySelector('.dbox b'),f=b.querySelector('.dbar i');if(t)t.textContent=n+'%';if(f)f.style.width=n+'%';};
+ const tm=setInterval(()=>{p+=Math.max(.3,(95-p)*.04);show(Math.floor(Math.min(95,p)));},250);
+ try{
+  const male=window.__mate==='f';
+  const her=male?'a handsome Bangladeshi adult man, age 25':'a beautiful Bangladeshi adult woman, age 25';
+  const list=male?SC_M:SC_F,pick=list[Math.floor(Math.random()*list.length)];
+  let scene='';const gk=read('sp_gkey');
+  if(gk)try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':gk},body:JSON.stringify({contents:[{parts:[{text:'Turn this chat request into a short English image description of a modest, non-sexual scene. If it asks for anything sexual, suggestive, involving minors or a real named person, answer only REFUSE. Request: '+v}]}]})});
+   if(r.ok){const x=await r.text(),t=j=>(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');try{scene=t(JSON.parse(x));}catch(_){scene=x.split('\n').filter(l=>l.startsWith('data:')).map(l=>{try{return t(JSON.parse(l.slice(5)));}catch(_){return '';}}).join('');}scene=scene.trim();}}catch(_){}
+  if(/^REFUSE/i.test(scene)){clearInterval(tm);delete b.dataset.busy;b.textContent='উঁহু, ওই রকম ছবি আমি দিই না 🙂';return;}
+  const q=her+', '+(scene||v).slice(0,250)+', '+pick+', romantic portrait, cinematic soft light, fully clothed, modest, non-sexual';
+  const r=await fetch('https://sensi-img.mdalaminkhan6527.workers.dev/?q='+encodeURIComponent(q));
+  if(!r.ok)throw new Error(r.status);
+  const bm=await createImageBitmap(await r.blob()),c=document.createElement('canvas');c.width=512;c.height=Math.round(512*bm.height/bm.width);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+  const url=c.toDataURL('image/jpeg',.75);
+  clearInterval(tm);show(100);await new Promise(x=>setTimeout(x,500));
+  b.innerHTML='এই নাও 💗<img class="mxi duopic" alt="সঙ্গীর পাঠানো AI ছবি" src="'+url+'"><div class="dbtns">'+BTN.map(x=>'<button type="button" data-duobtn="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>';
+  b.querySelector('.duopic').dataset.req=v;
+ }catch(e){
+  clearInterval(tm);
+  const msg='ছবিটা পাঠাতে পারলাম না 🥺 ('+e.message+') একটু পরে আবার চাও।';
+  if(old.includes('duopic')){b.innerHTML=old;window.__toast&&window.__toast(msg);}else b.textContent=msg;
+ }finally{clearInterval(tm);delete b.dataset.busy;}
+}
 window.__duoPic=(v,msg,bot,esc)=>{
  if(!/(পিক|ছবি|ফটো|\bpic\b|photo|picture|selfie|সেলফি)/i.test(v)||!/(বানা|দাও|দেও|দিবা|পাঠা|তৈরি|আঁক|make|send|create|generate|draw)/i.test(v))return false;
  msg(esc(v));
  if(bad.test(v)){bot('উঁহু, ওই রকম ছবি আমি দিই না 🙂 সুন্দর রোমান্টিক কিছু চাও, বানিয়ে দিচ্ছি।');return true;}
- const b=bot('<span class="lgdots"><i></i><i></i><i></i></span>');if(!b)return true;
- (async()=>{try{
-  const her=window.__mate==='f'?'a handsome adult man, age 25':'a pretty adult woman, age 25';
-  let scene='';const gk=read('sp_gkey');
-  if(gk)try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':gk},body:JSON.stringify({contents:[{parts:[{text:'Turn this chat request into a short English image description of a modest, non-sexual scene. If it asks for anything sexual, suggestive, involving minors or a real named person, answer only REFUSE. Request: '+v}]}]})});
-   if(r.ok){const x=await r.text(),t=j=>(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');try{scene=t(JSON.parse(x));}catch(_){scene=x.split('\n').filter(l=>l.startsWith('data:')).map(l=>{try{return t(JSON.parse(l.slice(5)));}catch(_){return '';}}).join('');}scene=scene.trim();}}catch(_){}
-  if(/^REFUSE/i.test(scene)){b.textContent='উঁহু, ওই রকম ছবি আমি দিই না 🙂';return;}
-  const q=her+', '+(scene||v).slice(0,300)+', warm romantic portrait, fully clothed, modest, non-sexual';
-  const r=await fetch('https://sensi-img.mdalaminkhan6527.workers.dev/?q='+encodeURIComponent(q));
-  if(!r.ok)throw new Error(r.status);
-  const bm=await createImageBitmap(await r.blob()),c=document.createElement('canvas');c.width=384;c.height=Math.round(384*bm.height/bm.width);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
-  b.innerHTML='এই নাও 💗<img class="duopic" alt="সঙ্গীর পাঠানো AI ছবি" src="'+c.toDataURL('image/jpeg',.7)+'">';
- }catch(e){
-  b.textContent='ছবিটা পাঠাতে পারলাম না 🥺 ('+e.message+') নেট দেখে একটু পরে আবার চাও।';}})();
+ const b=bot('<span class="lgdots"><i></i><i></i><i></i></span>');if(b)make(b,v);
  return true;
 };
+document.addEventListener('click',async e=>{
+ const t=e.target.closest&&e.target.closest('[data-duobtn]');if(!t)return;
+ const b=t.closest('.lgb'),im=b&&b.querySelector('img.duopic');if(!im)return;
+ const k=t.dataset.duobtn;
+ if(k==='view')return im.click();
+ if(k==='again')return make(b,im.dataset.req||'ছবি দাও');
+ const blob=await(await fetch(im.src)).blob(),name='sensi-'+Date.now()+'.jpg';
+ if(k==='share'){const f=new File([blob],name,{type:'image/jpeg'});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return;}}catch(x){if(x.name==='AbortError')return;}}
+ const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download=name;document.body.appendChild(l);l.click();l.remove();
+ window.__toast&&window.__toast('ছবি ডাউনলোড হচ্ছে');
+});
 })();
 </script>
 </body>
