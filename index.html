@@ -1,6 +1,35 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head><script>
+(()=>{
+const cfg={apiKey:"AIzaSyAauzEHfhQ5_Ard2tpmVPMm-iLVlZQluiM",authDomain:"sensi-pro-62ad5.firebaseapp.com",projectId:"sensi-pro-62ad5",storageBucket:"sensi-pro-62ad5.firebasestorage.app",messagingSenderId:"927430410033",appId:"1:927430410033:web:6d5c16ca3a79916d0b3a10"};
+const base='https://www.gstatic.com/firebasejs/13.5.1/';
+let A=null,auth=null;
+const ready=Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js')]).then(([app,m])=>{A=m;auth=m.getAuth(app.initializeApp(cfg));auth.languageCode='bn';});
+ready.catch(()=>{});
+const need=()=>{if(!A)throw{code:'auth/network-request-failed'};};
+window.SPAuth={
+ async up(e,p,n){await ready;const c=await A.createUserWithEmailAndPassword(auth,e,p);await A.updateProfile(c.user,{displayName:n}).catch(()=>{});return c.user;},
+ async in(e,p){await ready;return (await A.signInWithEmailAndPassword(auth,e,p)).user;},
+ async google(){need();return (await A.signInWithPopup(auth,new A.GoogleAuthProvider())).user;},
+ async reset(e){await ready;await A.sendPasswordResetEmail(auth,e);},
+ async out(){await ready;await A.signOut(auth);},
+ text(err){const c=(err&&err.code)||'';return ({
+  'auth/email-already-in-use':'এই ইমেইলে আগে থেকেই অ্যাকাউন্ট আছে, লগইন করুন',
+  'auth/invalid-credential':'ইমেইল বা পাসওয়ার্ড ভুল',
+  'auth/invalid-email':'সঠিক ইমেইল দিন',
+  'auth/too-many-requests':'অনেকবার চেষ্টা হয়েছে, একটু পরে আবার করুন',
+  'auth/network-request-failed':'ইন্টারনেট সংযোগ দেখে পেজটি আবার খুলুন',
+  'auth/popup-closed-by-user':'Google লগইন বাতিল হয়েছে',
+  'auth/popup-blocked':'ব্রাউজার Google উইন্ডো আটকেছে, Chrome-এ খুলুন',
+  'auth/operation-not-allowed':'Firebase-এ এই লগইন পদ্ধতি এখনো চালু করা হয়নি',
+  'auth/configuration-not-found':'Firebase-এ Authentication এখনো চালু করা হয়নি',
+  'auth/unauthorized-domain':'Firebase-এ এই সাইটের ডোমেইন যোগ করা হয়নি'
+ })[c]||'হয়নি, আবার চেষ্টা করুন'+(c?' ('+c+')':'');}
+};
+})();
+</script>
+<script>
 window.addEventListener('keydown',e=>{if(e.target&&e.target.id==='lgp'&&e.key==='Enter')e.stopImmediatePropagation();},true);
 </script>
 <style>#lgchat .lgu{white-space:pre-wrap}</style>
@@ -454,7 +483,6 @@ body.light #lgchat .fbr button{background:#f3e8ff!important;color:#1c1530!import
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#0b0b12">
-<style>#google,.auth .or{display:none!important}</style>
 </head>
 <body>
 <div id="app"></div>
@@ -764,10 +792,12 @@ function login() {
   app.querySelectorAll(".eye").forEach(b => b.onclick = () => { const i = $(b.dataset.for); i.type = i.type === "password" ? "text" : "password"; });
   app.querySelectorAll(".atabs button").forEach(b => b.onclick = () => { if (b.dataset.m !== mode) { mode = b.dataset.m; login(); scrollTo(0, 0); } });
   $("swap").onclick = () => { mode = up ? "login" : "signup"; login(); scrollTo(0, 0); };
-  $("google").onclick = () => alert("Google লগইন চালু করতে Firebase সেটআপ লাগবে");
+  $("google").onclick = () => run(async () => [await SPAuth.google(), null], "লগইন হচ্ছে...");
   if (!up) $("forgot").onclick = () => {
-    if (!ask("পাসওয়ার্ড ফেরত আনা যাবে না। পুরনো অ্যাকাউন্ট মুছে নতুন খুলবেন?")) return;
-    save("account", null); mode = "signup"; login();
+    const email = $("em").value.trim().toLowerCase();
+    if (!email) return msg("আগে উপরে আপনার ইমেইল লিখুন");
+    msg("একটু অপেক্ষা করুন...");
+    SPAuth.reset(email).then(() => msg("এই ইমেইলে অ্যাকাউন্ট থাকলে রিসেট লিংক গেছে। Spam ফোল্ডারও দেখুন।")).catch(e => msg(SPAuth.text(e)));
   };
   VIDEOS.forEach(v => {
     const c = document.createElement("button"); c.className = "video";
@@ -783,10 +813,28 @@ function login() {
       if (!/^01[3-9]\d{8}$/.test($("ph").value.trim())) return msg("সঠিক ১১ সংখ্যার ফোন নম্বর দিন");
       if (pw.length < 6) return msg("পাসওয়ার্ড কমপক্ষে ৬ অক্ষর দিন");
       if (pw !== $("pw2").value) return msg("দুই পাসওয়ার্ড মিলছে না");
-      if (acc && !ask("এই ফোনের আগের অ্যাকাউন্ট বদলে যাবে। চালিয়ে যাবেন?")) return;
-      save("account", { email, p: hash(pw), name: $("fn").value.trim(), phone: $("ph").value.trim(), ref: ($("ref")?.value || "").trim() });
-    } else if (!acc || acc.email !== email || acc.p !== hash(pw)) return msg("ইমেইল বা পাসওয়ার্ড ভুল");
-    logged = true; save("logged2", true); route = ""; stack = []; loading(up ? "অ্যাকাউন্ট তৈরি হচ্ছে..." : "লগইন হচ্ছে...", render);
+    } else if (!email || !pw) return msg("ইমেইল ও পাসওয়ার্ড দিন");
+    const info = up ? { name: $("fn").value.trim(), phone: $("ph").value.trim(), ref: ($("ref")?.value || "").trim() } : null;
+    const mine = acc && acc.email === email ? acc : null;
+    run(async () => {
+      if (up) return [await SPAuth.up(email, pw, info.name), info];
+      try { return [await SPAuth.in(email, pw), mine]; }
+      catch (e) {
+        /* an account made before Firebase, on this phone: move it over */
+        if (e.code !== "auth/invalid-credential" || !mine || mine.p !== hash(pw)) throw e;
+        try { return [await SPAuth.up(email, pw, mine.name), mine]; } catch (_) { throw e; }
+      }
+    }, up ? "অ্যাকাউন্ট তৈরি হচ্ছে..." : "লগইন হচ্ছে...");
+  };
+  let busy = false;
+  const run = (job, text) => {
+    if (busy) return; busy = true; msg("একটু অপেক্ষা করুন...");
+    job().then(([user, info]) => {
+      const old = load("account", null), keep = old && old.email === user.email ? old : {};
+      const a = { ...keep, ...(info || {}), email: user.email, name: (info && info.name) || keep.name || user.displayName || "" };
+      delete a.p; save("account", a);
+      logged = true; save("logged2", true); route = ""; stack = []; loading(text, render);
+    }).catch(e => { busy = false; msg(SPAuth.text(e)); });
   };
   app.querySelector(".main").onclick = submit;
   $("form").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); submit(); } };
@@ -973,7 +1021,7 @@ Object.assign(tools, {
       $("dev").onclick = () => send("হ্যালো, " + APP_NAME + " অ্যাপ নিয়ে কথা বলতে চাই", "Support");
       $("cid").onclick = e => copy(u.id, e.target);
       $("theme").onclick = () => { save("light", !load("light", false)); document.body.classList.toggle("light", load("light", false)); };
-      $("out2").onclick = () => { logged = false; save("logged2", false); mode = "login"; route = ""; stack = []; loading("লগআউট হচ্ছে...", render); };
+      $("out2").onclick = () => { SPAuth.out().catch(() => {}); logged = false; save("logged2", false); mode = "login"; route = ""; stack = []; loading("লগআউট হচ্ছে...", render); };
     } },
   islamic: { name: "Islamic Section", a: "#34d399", b: "#047857", icon: P.moon, html: '<div id="out"></div>',
     run() { $("out").innerHTML = grid(["tasbih", "prayer", "quran", "dua", "ivideo"]); } },
