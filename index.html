@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head><script>
+window.addEventListener('click',e=>{if(!window.__stop||!e.target.closest||!e.target.closest('#lggo'))return;e.preventDefault();e.stopImmediatePropagation();window.__stop.abort();},true);
+</script><script>
 (()=>{
 const cfg={apiKey:"AIzaSyAauzEHfhQ5_Ard2tpmVPMm-iLVlZQluiM",authDomain:"sensi-pro-62ad5.firebaseapp.com",projectId:"sensi-pro-62ad5",storageBucket:"sensi-pro-62ad5.firebasestorage.app",messagingSenderId:"927430410033",appId:"1:927430410033:web:6d5c16ca3a79916d0b3a10"};
 const base='https://www.gstatic.com/firebasejs/13.5.1/';
@@ -3164,7 +3166,7 @@ body.light.aipage #lg{background:none}
       for (const l of ls) { if (!l.startsWith("data:")) continue; let j; try { j = JSON.parse(l.slice(5)); } catch { continue; } if (j.error) throw new Error(j.error.message || "stream error"); const d = pick(j); if (d) { out += d; on(out); } } }
     return out; };
   const live = b => t => { const c = $("lgchat"), near = c && c.scrollHeight - c.scrollTop - c.clientHeight < 80; b.innerHTML = md(t) + '<span class="lgdots"><i></i><i></i><i></i></span>'; if (near) c.scrollTop = c.scrollHeight; };
-  const stopper = ctl => { let x = $("spstop"); if (!x) { x = document.createElement("button"); x.id = "spstop"; x.type = "button"; x.textContent = "■ থামাও"; x.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:98;width:auto;padding:8px 18px;border-radius:99px;border:1px solid #fff3;background:#2b2b2b;color:#fff"; document.body.appendChild(x); } x.hidden = false; x.onclick = () => ctl.abort(); return () => { x.hidden = true; }; };
+  const stopper = ctl => { window.__stop = ctl; $("lggo")?.classList.add("stopping"); return () => { if (window.__stop === ctl) { window.__stop = null; $("lggo")?.classList.remove("stopping"); } }; };
   const ask = async pic => { const key = load("sp_key", ""), m = hist(pic), b = bot('<span class="lgdots"><i></i><i></i><i></i></span>'); if (!b) return; const ctl = new AbortController(), done = stopper(ctl); let t = "";
     try { const doc = window.__doc; window.__doc = null; if (doc && m.length) { const l = m[m.length - 1]; l.content = [doc, ...(Array.isArray(l.content) ? l.content : [{ type: "text", text: l.content }])]; }
       const call = web => fetch("https://api.anthropic.com/v1/messages", { method: "POST", signal: ctl.signal, headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" }, body: JSON.stringify({ model: "claude-sonnet-5-5", max_tokens: 1200, stream: true, system: SYS(), messages: m, ...(web ? { tools: [{ type: "web_search_20250305", name: "web_search", max_uses: 2 }] } : {}) }) });
@@ -3181,7 +3183,7 @@ body.light.aipage #lg{background:none}
     if (on && r.ok && (r.headers.get("content-type") || "").includes("event-stream")) return (await sse(r, j => j.choices?.[0]?.delta?.content, on)) || null; const j = await r.json(); return j.choices?.[0]?.message?.content || null; };
   const askFree = async v => { const m = hist(), b = bot('<span class="lgdots"><i></i><i></i><i></i></span>'); if (!b) return; const ctl = new AbortController(), done = stopper(ctl); let tm = setTimeout(() => ctl.abort(), 30000), t = null, part = "", slow = false;
     try { t = await freeAI(m, ctl.signal, x => { clearTimeout(tm); tm = setTimeout(() => { slow = true; ctl.abort(); }, 30000); part = x; live(b)(x); }); } catch {} clearTimeout(tm); done();
-    if (!t && part) t = part; if (!t && ctl.signal.aborted && !slow && load("sp_pkey", "")) t = "থামানো হয়েছে।";
+    if (!t && part) t = part; if (!t && ctl.signal.aborted && !slow && (load("sp_gkey", "") || load("sp_pkey", ""))) t = "থামানো হয়েছে।";
     if (t) { b.innerHTML = md(t); return; }
     if (window.__duo) { b.innerHTML = "জান, নেটে একটু সমস্যা হচ্ছে 🥺 একটু পরে আবার লেখো তো।"; return; }
     b.closest(".lgr").remove(); [...document.querySelectorAll("#lgchat .lgr.me")].pop()?.remove(); window.__spBypass = 1; const i = $("lgp"); i.value = v; $("lggo").click(); };
@@ -4583,5 +4585,71 @@ addEventListener('click',()=>setTimeout(paint,50),true);paint();
 html body[data-mode=std] #cgsh [data-sp="file"],html body[data-mode=std] #cgsh [data-cg*="think"],html body[data-mode=std] #cgsh [data-cg*="deep"]{display:none!important}
 html body[data-mode=duo] #cgsh [data-sp="file"],html body[data-mode=duo] #cgsh [data-cg*="think"],html body[data-mode=duo] #cgsh [data-cg*="deep"],html body[data-mode=duo] #cgsh [data-cg*="tool"]{display:none!important}
 </style>
+<style>
+html body #lggo.stopping{position:relative}
+html body #lggo.stopping>*{visibility:hidden!important}
+html body #lggo.stopping::after{content:"";position:absolute;left:50%;top:50%;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:3px;background:#fff}
+html body #aidr #adf,html body #aidr #adh,html body #aidr #ads{display:none!important}
+html body #aidr .aiscr{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important}
+html body #aidr #cgnav button,html body #aidr #cgnav>*{min-height:38px!important;height:auto!important;padding-top:6px!important;padding-bottom:6px!important;margin:0!important;font-size:15px!important}
+html body #aidr .aift{padding-top:6px!important;flex:none!important}
+html body[data-mode] #aiwrap #lgchat .lgr.bot .lgb{width:fit-content!important;max-width:92%!important;padding:11px 15px!important;border-radius:4px 20px 20px 20px!important;border:1px solid transparent!important}
+html body[data-mode=std] #aiwrap #lgchat .lgr.bot .lgb{background:#1c1c22!important;border-color:#34343f!important;color:#f4f4f5!important}
+html body[data-mode=pro] #aiwrap #lgchat .lgr.bot .lgb{background:linear-gradient(135deg,#33270a,#1d1606)!important;border-color:#a9801f!important;color:#fff7e0!important}
+html body[data-mode=duo] #aiwrap #lgchat .lgr.bot .lgb{background:linear-gradient(135deg,#6d1846,#451034)!important;border-color:#f472b699!important;border-radius:20px 20px 20px 4px!important;color:#fff!important}
+</style>
+<style>html body[data-mode] #aiwrap #lgchat .lgr.bot .lgb .lgb{background:none!important;border:0!important;padding:0!important;max-width:100%!important}</style>
+<style>#tl{position:fixed;inset:0;z-index:9997;background:#0d0a1a;color:#f4f4f5;overflow-y:auto;padding:16px;font-size:15px;line-height:1.6}#tl[hidden]{display:none}#tl .c{background:#1b1630;border:1px solid #ffffff1f;border-radius:16px;padding:14px;margin:10px 0}#tl button,#tl input,#tl select{width:100%;box-sizing:border-box;margin:5px 0;padding:11px;border-radius:12px;border:1px solid #ffffff2a;background:#251f40;color:#fff;font-size:15px}#tl summary{font-weight:700}
+#tlcard{display:block;width:100%;text-align:left;border:2px solid #22d3ee;border-radius:22px;padding:18px;margin:12px 0;background:#132438;color:#fff;font-size:17px;grid-column:1/-1}</style>
+<div id="tl" hidden><button type="button" id="tlx">← ফিরে যাও</button><h2>Trade Lab</h2>
+<div class="c">এখানে কোনো সিগনাল বা লাভের নিশ্চয়তা নেই। Binary/কালার ট্রেডিংয়ে পুরো টাকা হারানোর ঝুঁকি থাকে।</div>
+<details class="c"><summary>১. জেতার হার কত লাগে</summary><input id="tlp" type="number" inputmode="numeric" placeholder="জিতলে কত % লাভ? যেমন 80"><div id="tlbe"></div></details>
+<details class="c"><summary>২. ট্রেডের খাতা ও রিপোর্ট</summary><input id="tla" type="number" inputmode="decimal" placeholder="কত টাকা লাগালে"><input id="tlr" type="number" inputmode="decimal" placeholder="ফল: লাভ 80 / লস -100"><select id="tlm"><option>ভুল নেই / জানি না</option><option>রাগে লস তুলতে গিয়ে</option><option>বেশি ট্রেড</option><option>পরিকল্পনা ছাড়া</option><option>টাকার অঙ্ক বাড়ানো</option></select><button type="button" id="tls">সেভ করো</button><div id="tlst"></div><button type="button" id="tlc">খাতা মুছো</button></details>
+<details class="c"><summary>৩. ক্ষতি থামানোর পরিকল্পনা</summary><input id="tll" type="number" inputmode="numeric" placeholder="আজ সর্বোচ্চ কত টাকা লস মানবে"><div id="tlw"></div><p>• লস তুলতে টাকার অঙ্ক বাড়াবে না।<br>• ধার করা বা সংসারের টাকা লাগাবে না।<br>• সীমা ছুঁলে অ্যাপ বন্ধ করে অন্তত ২৪ ঘণ্টা বিরতি।<br>• হারানো টাকা ফেরত আনার নিশ্চিত কোনো উপায় নেই।<br>• থামতে না পারলে বিশ্বস্ত কাউকে জানাও, মানসিক স্বাস্থ্য বিশেষজ্ঞের সাহায্য নাও।</p></details>
+<details class="c"><summary>৪. A to Z গাইড</summary>
+<p><b>ট্রেডিং:</b> দামের ওঠানামায় কেনাবেচা।<br><b>ক্যান্ডেল:</b> একটি সময়ের শুরু, শেষ, সর্বোচ্চ ও সর্বনিম্ন দাম।<br><b>Support/Resistance:</b> যেখানে আগে দাম থেমেছে বা ঘুরেছে; ভেঙেও যেতে পারে।<br><b>Trend:</b> দামের সাধারণ দিক, যেকোনো সময় বদলায়।<br><b>RSI, MACD:</b> অতীত দাম থেকে হিসাব করা সূচক, ভবিষ্যৎ বলে না।<br><b>Risk:</b> এক ট্রেডে মূলধনের ১% এর বেশি ঝুঁকি না নেওয়া একটি প্রচলিত নিয়ম।<br><b>Risk-to-Reward:</b> কত হারানোর ঝুঁকিতে কত পাওয়ার আশা।<br><b>মন:</b> ভয়, লোভ আর রাগে নেওয়া সিদ্ধান্ত খাতায় লিখে রাখো।</p></details>
+<details class="c"><summary>৫. কীভাবে ব্যবহার করবে</summary><p>আগে ১ নম্বরে দেখো কত হার লাগে। প্রতিটি ট্রেড ২ নম্বরে লেখো। রিপোর্টে তোমার আসল হার ওই সংখ্যার নিচে হলে তুমি টাকা হারাচ্ছ। ৩ নম্বরে দিনের সীমা দাও।</p></details></div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d;}catch(_){return d;}},set=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(_){alert('সেভ হয়নি');}};
+function paint(){
+ const a=get('tl_log',[]),net=a.reduce((n,t)=>n+t.r,0),w=a.filter(t=>t.r>0).length,lim=get('tl_lim','');
+ const today=a.filter(t=>new Date(t.d).toDateString()===new Date().toDateString()).reduce((n,t)=>n+t.r,0);
+ const m={};a.filter(t=>t.r<0&&t.m!=='ভুল নেই / জানি না').forEach(t=>m[t.m]=(m[t.m]||0)+1);
+ const top=Object.entries(m).sort((x,y)=>y[1]-x[1])[0];
+ $('tlst').textContent=a.length?`মোট ${a.length}টি ট্রেড, জিতেছ ${Math.round(w*100/a.length)}%, নিট ${net} টাকা`+(top?`। লসে সবচেয়ে বেশি: ${top[0]}`:''):'এখনো কিছু লেখা হয়নি';
+ $('tll').value=lim;$('tlw').textContent=lim&&-today>=lim?'⚠️ আজকের সীমা শেষ। আজ আর ট্রেড নয়।':lim?`আজকের নিট: ${today} টাকা`:'';
+}
+$('tlp').oninput=e=>{const p=+e.target.value;$('tlbe').textContent=p>0?`সমান সমান থাকতেই ${(10000/(100+p)).toFixed(1)}% ট্রেড জিততে হবে।`:'';};
+$('tll').onchange=e=>{set('tl_lim',Math.abs(+e.target.value)||'');paint();};
+$('tls').onclick=()=>{const r=+$('tlr').value,s=Math.abs(+$('tla').value);if(!s||$('tlr').value===''){alert('টাকা আর ফল দুটোই লেখো');return;}const a=get('tl_log',[]);a.push({s,r,m:$('tlm').value,d:Date.now()});set('tl_log',a);$('tla').value=$('tlr').value='';paint();};
+$('tlc').onclick=()=>{if(confirm('সব হিসাব মুছবে?')){set('tl_log',[]);paint();}};
+$('tlx').onclick=()=>{$('tl').hidden=true;};
+const card=()=>{if($('tlcard'))return;const h=[...document.querySelectorAll('b,h3,h4,strong,span,div')].find(x=>!x.children.length&&x.textContent.trim()==='Character Combination');if(!h)return;const c=h.closest('button,[data-id],.card')||h.parentElement;
+ const t=document.createElement('button');t.type='button';t.id='tlcard';t.innerHTML='<b>Trade Lab</b><br><small>ঝুঁকি হিসাব, ট্রেডের খাতা ও শেখা</small>';c.parentElement.appendChild(t);t.onclick=()=>{$('tl').hidden=false;paint();};};
+new MutationObserver(card).observe(document.body,{childList:true,subtree:true});card();
+})();
+</script>
+<script>
+(()=>{
+const tl=document.getElementById('tl');if(!tl)return;
+tl.insertAdjacentHTML('beforeend','<details class="c" id="ws"><summary>৬. WinGo সিমুলেটর (নকল টাকা)</summary><p>সব ফলাফল এলোমেলো ও কাল্পনিক। এটা কোনো সিগনাল নয়।</p><label>শুরুর ব্যালেন্স<input id="wsb" type="number" value="10000"></label><label>প্রতি বাজি<input id="wsa" type="number" value="100"></label><label>জিতলে কত গুণ ফেরত (ধরে নেওয়া)<input id="wsx" type="number" step="0.01" value="1.96"></label><select id="wss"><option value="flat">সবসময় সমান বাজি</option><option value="mart">হারলে দ্বিগুণ (Recovery ফাঁদ)</option><option value="opp">শেষ ফলের উল্টোটা ধরা</option></select><button type="button" id="wsg">১০০০ রাউন্ড চালাও</button><div id="wso"></div></details>');
+const $=id=>document.getElementById(id);
+$('wsg').onclick=()=>{
+ const start=+$('wsb').value,base=+$('wsa').value,x=+$('wsx').value,s=$('wss').value;
+ if(!(start>0&&base>0&&base<=start&&x>1)){$('wso').textContent='সংখ্যাগুলো ঠিক করে লেখো।';return;}
+ let bal=start,bet=base,last=1,n=0,w=0,streak=0,worst=0,peak=start;const col={Red:0,Green:0,Violet:0},pts=[start];
+ while(n<1000&&bal>=1){
+  const num=Math.floor(Math.random()*10),big=num>=5?1:0,pick=s==='opp'?1-last:1,stake=Math.min(bet,bal);
+  if(num===0||num===5)col.Violet++;if(num%2)col.Green++;else col.Red++;
+  n++;if(big===pick){w++;bal+=stake*(x-1);streak=0;bet=base;}else{bal-=stake;streak++;worst=Math.max(worst,streak);if(s==='mart')bet*=2;}
+  last=big;peak=Math.max(peak,bal);pts.push(bal);
+ }
+ const max=Math.max(peak,1),line=pts.map((v,i)=>(i*300/Math.max(pts.length-1,1)).toFixed(1)+','+(80-v*76/max).toFixed(1)).join(' ');
+ $('wso').innerHTML='<p><b>শেষ ব্যালেন্স: '+Math.round(bal)+'</b> ('+(bal>=start?'+':'')+Math.round(bal-start)+')<br>রাউন্ড '+n+(n<1000?' (টাকা শেষ)':'')+', জয় '+w+', হার '+(n-w)+'<br>টানা সর্বোচ্চ হার: '+worst+'<br>সর্বোচ্চ উঠেছিল: '+Math.round(peak)+'<br>Red '+col.Red+', Green '+col.Green+', Violet '+col.Violet+'</p><svg viewBox="0 0 300 82" width="100%"><polyline fill="none" stroke="#22d3ee" stroke-width="1.5" points="'+line+'"/></svg><p>গড় হিসাবে প্রতি ১০০ টাকা বাজিতে '+(x<2?'প্রায় '+((2-x)*50).toFixed(1)+' টাকা হারায়।':'এই ধরে নেওয়া গুণে লোকসান নেই, কিন্তু অপারেটর এমন গুণ দেয় বলে ধরে নিও না।')+' একবারে লাভ হলেও বারবার চালিয়ে দেখো।</p>';
+};
+})();
+</script>
 </body>
 </html>
