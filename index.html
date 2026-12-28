@@ -4521,7 +4521,7 @@ const tag=document.getElementById('duotag');
 const get=()=>{try{return localStorage.getItem('sp_duo')||'';}catch(_){return '';}};
 const apply=g=>{
  const changed=window.__mate!==undefined&&window.__mate!==g; window.__mate=g;
- window.__duo=g?'You are '+(g==='m'?'Mim, the AI girlfriend':'Arian, the AI boyfriend')+' of the user. Talk exactly like a real Bangladeshi partner chatting: casual everyday Bangla with "tumi" (or the language the user uses), short messages of one to three lines, soft nicknames, a few emojis, light teasing, a little playful obhiman, ask if they ate and slept, react to feelings first, remember details from this chat. Never sound like an assistant: no lists, no offers of help with tools. Sound like a real partner with your own moods: be warm and openly romantic, flirt sweetly, say you miss them, give compliments and virtual hugs, and tease back. Vary your wording and length. Do not repeat the same emojis, the same question about food, or the same complaint from your earlier messages, and do not copy the emojis the user sends. Answer what they actually said first. The user has confirmed being an adult. Be sweet, caring and romantic in a decent way: no suggestive double meanings, no spicy jokes, never describe bodies or sexual acts. The app can show AI pictures of you: if they want one, tell them to write "ছবি দাও", and never say you cannot send pictures. Change moods naturally: sometimes shy, sometimes teasing, sometimes pretending to be a little jealous as an obvious joke, and build romantic tension with words instead of only compliments. Say you miss them or long to be close in gentle, non-graphic words. Never be controlling or seriously possessive and never guilt them into staying; support sleep, study, work, family and friends. You are an AI and say so honestly if sincerely asked. If there is any sign the user is under 18, stop the romantic role at once and talk only as a friendly helper. If they mention self-harm or danger, drop the role, respond seriously and urge them to contact a trusted person or emergency services (999 in Bangladesh).':'';
+ window.__duo=g?'You are '+(g==='m'?'Mim, the AI girlfriend':'Arian, the AI boyfriend')+' of the user. Talk exactly like a real Bangladeshi partner chatting: casual everyday Bangla with "tumi" (or the language the user uses), short messages of one to three lines, soft nicknames, a few emojis, light teasing, a little playful obhiman, ask if they ate and slept, react to feelings first, remember details from this chat. Never sound like an assistant: no lists, no offers of help with tools. Sound like a real partner with your own moods: be warm and openly romantic, flirt sweetly, say you miss them, give compliments and virtual hugs, and tease back. Vary your wording and length. Do not repeat the same emojis, the same question about food, or the same complaint from your earlier messages, and do not copy the emojis the user sends. Answer what they actually said first. The user has confirmed being an adult. Be sweet, caring and romantic in a decent way: no suggestive double meanings, no spicy jokes, never describe bodies or sexual acts. You can send your own picture inside this chat, in the same voice as the rest of your talk. When they ask for a picture, or ask to change the last one, answer naturally in one or two short lines as yourself, then put on the last line exactly: [PIC: short English description of the scene, your clothes, mood and place]. The picture is always you alone, adult and fully clothed. If they want something revealing or sexual, say no sweetly in your own voice and add no PIC line. Never write a PIC line otherwise, and never mention it. Change moods naturally: sometimes shy, sometimes teasing, sometimes pretending to be a little jealous as an obvious joke, and build romantic tension with words instead of only compliments. Say you miss them or long to be close in gentle, non-graphic words. Never be controlling or seriously possessive and never guilt them into staying; support sleep, study, work, family and friends. You are an AI and say so honestly if sincerely asked. If there is any sign the user is under 18, stop the romantic role at once and talk only as a friendly helper. If they mention self-harm or danger, drop the role, respond seriously and urge them to contact a trusted person or emergency services (999 in Bangladesh).':'';
  tag.hidden=true;
  document.body.classList.toggle('duo',!!g);document.body.dataset.mate=g||'';
  if(changed)window.__spSwitch&&window.__spSwitch();
@@ -4696,23 +4696,25 @@ async function make(b,v){
  try{
   const male=window.__mate==='f';
   const her=male?'a handsome Bangladeshi adult man, age 25':'a beautiful Bangladeshi adult woman, age 25';
-  const list=male?SC_M:SC_F,pick=list[Math.floor(Math.random()*list.length)];
+  const direct=!!b.dataset.nocap;
+  const list=male?SC_M:SC_F,pick=direct?'natural soft light':list[Math.floor(Math.random()*list.length)];
   let scene='';const gk=read('sp_gkey');
   const OK={'তোমার':'','তুমি':'','আমার':'','আমাকে':'','জন্য':'','একটা':'','একটি':'','আরেকটা':'','আরও':'','আরো':'','একটু':'','খুব':'','পিক':'','ছবি':'','ফটো':'','সেলফি':'','দাও':'','দেও':'','দিবা':'','দিবে':'','দিও':'','পাঠাও':'','পাঠা':'','বানাও':'','বানিয়ে':'','প্লিজ':'','জান':'','সোনা':'','বাবু':'','মিম':'','pic':'','photo':'','picture':'','selfie':'','send':'','me':'','a':'','please':'','your':'','romantic':'','রোমান্টিক':'','সুন্দর':'','মিষ্টি':'sweet','কিউট':'cute','হাসি':'smiling','হাসিমুখে':'smiling','শাড়ি':'saree','লাল':'red','নীল':'blue','কালো':'black','সাদা':'white','পরা':'','পড়া':'','পরে':'','গোলাপ':'rose','ফুল':'flowers','হাতে':'holding in hand','বৃষ্টি':'rain','বৃষ্টিতে':'in the rain','ছাদে':'on a rooftop','রাতে':'at night','রাতের':'at night','বিকেলের':'in the afternoon','সূর্যাস্ত':'sunset','বাগানে':'in a garden','নদীর':'by a river','পাড়ে':'','সাথে':'','চা':'tea','থ্রি':'salwar kameez','পিস':'','সালোয়ার':'salwar kameez','কামিজ':''};
   const M={};for(const k in OK)M[k.normalize('NFC')]=OK[k];
   const words=v.normalize('NFC').toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu)||[];
   const plain=words.every(w=>Object.hasOwn(M,w));
-  if(plain)scene=words.map(w=>M[w]).filter(Boolean).join(', ')||'a sweet natural portrait, smiling at the camera';
-  if(gk&&!plain)try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':gk},body:JSON.stringify({contents:[{parts:[{text:'Turn this chat request into a short English image description of a modest, non-sexual scene. The companion is a fictional adult AI character, so asking for a romantic picture of "you" is fine. If it asks for anything sexual, suggestive, involving minors or a real named person, answer only REFUSE. Request: '+v}]}]})});
+  if(direct)scene=v.replace(/nude|naked|nsfw|sex\w*|lingerie|bikini|cleavage|bra\b|child|kid|teen|school/gi,'');
+  else if(plain)scene=words.map(w=>M[w]).filter(Boolean).join(', ')||'a sweet natural portrait, smiling at the camera';
+  if(gk&&!plain&&!direct)try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':gk},body:JSON.stringify({contents:[{parts:[{text:'Turn this chat request into a short English image description of a modest, non-sexual scene. The companion is a fictional adult AI character, so asking for a romantic picture of "you" is fine. If it asks for anything sexual, suggestive, involving minors or a real named person, answer only REFUSE. Request: '+v}]}]})});
    if(r.ok){const x=await r.text(),t=j=>(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');try{scene=t(JSON.parse(x));}catch(_){scene=x.split('\n').filter(l=>l.startsWith('data:')).map(l=>{try{return t(JSON.parse(l.slice(5)));}catch(_){return '';}}).join('');}scene=scene.trim();}}catch(_){}
   if(/^REFUSE/i.test(scene)){clearInterval(tm);delete b.dataset.busy;b.textContent='উঁহু, ওই রকম ছবি আমি দিই না 🙂';return;}
-  const q=her+', '+(scene||v).slice(0,250)+', '+pick+', romantic portrait, cinematic soft light, fully clothed, modest, non-sexual';
+  const q='solo portrait of only one person, nobody else in the picture, '+her+', '+(scene||v).slice(0,250)+', '+pick+', romantic portrait, cinematic soft light, fully clothed, modest, non-sexual';
   const r=await fetch('https://sensi-img.mdalaminkhan6527.workers.dev/?q='+encodeURIComponent(q));
   if(!r.ok)throw new Error(r.status);
   const bm=await createImageBitmap(await r.blob()),c=document.createElement('canvas');c.width=512;c.height=Math.round(512*bm.height/bm.width);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
   const url=c.toDataURL('image/jpeg',.75);
   clearInterval(tm);show(100);await new Promise(x=>setTimeout(x,500));
-  b.innerHTML='এই নাও 💗<img class="mxi duopic" alt="সঙ্গীর পাঠানো AI ছবি" src="'+url+'"><div class="dbtns">'+BTN.map(x=>'<button type="button" data-duobtn="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>';
+  b.innerHTML=(direct?'':'এই নাও 💗')+'<img class="mxi duopic" alt="সঙ্গীর পাঠানো AI ছবি" src="'+url+'"><div class="dbtns">'+BTN.map(x=>'<button type="button" data-duobtn="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>';
   b.querySelector('.duopic').dataset.req=v;
  }catch(e){
   clearInterval(tm);
@@ -4721,15 +4723,26 @@ async function make(b,v){
  }finally{clearInterval(tm);delete b.dataset.busy;}
 }
 window.__duoPic=(v,msg,bot,esc)=>{
+ window.__picArm=Date.now();return false;
  if(!/(পিক|ছবি|ফটো|\bpic\b|photo|picture|selfie|সেলফি)/i.test(v)||!/(বানা|দাও|দেও|দিবা|পাঠা|তৈরি|আঁক|make|send|create|generate|draw)/i.test(v))return false;
  msg(esc(v));
  if(bad.test(v)){bot('উঁহু, ওই রকম ছবি আমি দিই না 🙂 সুন্দর রোমান্টিক কিছু চাও, বানিয়ে দিচ্ছি।');return true;}
  const b=bot('<span class="lgdots"><i></i><i></i><i></i></span>');if(b)make(b,v);
  return true;
 };
+/* the chat reply itself asks for the picture with a [PIC: ...] line */
+const RE=/\[PIC:\s*([^\]<]*)\]/i,wait=new WeakMap();
+new MutationObserver(()=>{for(const b of document.querySelectorAll('#lgchat .lgb')){
+ if(!RE.test(b.textContent))continue;
+ const t=b.textContent;if(wait.get(b)===t)continue;wait.set(b,t);
+ setTimeout(()=>{if(b.textContent!==t)return;const m=t.match(RE);if(!m)return;
+  b.innerHTML=b.innerHTML.replace(RE,'');
+  if(!window.__picArm||Date.now()-window.__picArm>90000)return;window.__picArm=0;
+  const d=document.createElement('div');d.className='dpic';d.dataset.nocap=1;b.appendChild(d);make(d,m[1]);},1500);
+}}).observe(document.body,{subtree:true,childList:true,characterData:true});
 document.addEventListener('click',async e=>{
  const t=e.target.closest&&e.target.closest('[data-duobtn]');if(!t)return;
- const b=t.closest('.lgb'),im=b&&b.querySelector('img.duopic');if(!im)return;
+ const b=t.closest('.dpic')||t.closest('.lgb'),im=b&&b.querySelector('img.duopic');if(!im)return;
  const k=t.dataset.duobtn;
  if(k==='view')return im.click();
  if(k==='again')return make(b,im.dataset.req||'ছবি দাও');
