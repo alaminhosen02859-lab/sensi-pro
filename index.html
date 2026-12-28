@@ -3187,7 +3187,7 @@ body.light.aipage #lg{background:none}
     if (t) { b.innerHTML = md(t); return; }
     if (window.__duo) { b.innerHTML = "জান, নেটে একটু সমস্যা হচ্ছে 🥺 একটু পরে আবার লেখো তো।"; return; }
     b.closest(".lgr").remove(); [...document.querySelectorAll("#lgchat .lgr.me")].pop()?.remove(); window.__spBypass = 1; const i = $("lgp"); i.value = v; $("lggo").click(); };
-  window.__duoSend = v => { msg(esc(v)); if (load("sp_gkey", "") || load("sp_pkey", "")) askFree(v); else if (load("sp_key", "")) ask(); else bot("জান, এখানে আমার AI key বসানো নেই, তাই কথা বলতে পারছি না 🥺<br>নিচের <b>+</b> চেপে <b>ফ্রি AI চালু করো</b> থেকে key বসাও।"); };
+  window.__duoSend = v => { if (window.__duoPic && window.__duoPic(v, msg, bot, esc)) return; msg(esc(v)); if (load("sp_gkey", "") || load("sp_pkey", "")) askFree(v); else if (load("sp_key", "")) ask(); else bot("জান, এখানে আমার AI key বসানো নেই, তাই কথা বলতে পারছি না 🥺<br>নিচের <b>+</b> চেপে <b>ফ্রি AI চালু করো</b> থেকে key বসাও।"); };
   const llm = v => { if (window.__duo && v[0] !== "/" && (load("sp_gkey", "") || load("sp_key", ""))) { msg(esc(v)); if (load("sp_gkey", "")) askFree(v); else ask(); return true; } if (window.__doc && load("sp_key", "") && isPro()) { msg(esc(v)); ask(); return true; } if (window.__spBypass) { window.__spBypass = 0; return false; } if (window.__greet.test(v) || KEEP.test(v)) return false; const lb = [...document.querySelectorAll("#lgchat .lgr.bot .lgb")].pop(); if (lb && ((lb.querySelector(".lgcard") && /রং|ডানা|নিয়ন|শেপ|ফন্ট|সিম্বল|ব্যাকগ্রাউন্ড|আরেকটা|colou?r|neon|shape|font/i.test(v)) || /লোগো বানাতে নিচের তথ্যগুলো/.test(lb.textContent))) return false;
     if (load("sp_key", "") && isPro()) { msg(esc(v)); ask(); return true; } if (navigator.onLine === false) return false; msg(esc(v)); askFree(v); return true; };
   const keyCard = `🔑 <b>আসল AI চালু করো</b><br>Anthropic API কী বসাও (<code>console.anthropic.com</code> থেকে পাবে)। কী শুধু তোমার ফোনেই থাকবে।<input type="password" id="mxk" placeholder="sk-ant-…" style="width:100%;margin-top:8px"><div class="lga"><button type="button" data-mx="savekey">✅ সেভ</button><button type="button" data-mx="delkey">🗑 কী মুছো</button></div><small>Sensi Pro 2.0 মডেলে চলবে, ইন্টারনেট লাগবে, আর প্রতি উত্তরে তোমার API অ্যাকাউন্ট থেকে সামান্য খরচ হবে।</small>`;
@@ -4675,6 +4675,33 @@ $('sppggx').onclick=async()=>{
   if(!r.ok)throw new Error(r.status);$('sppgix').src=URL.createObjectURL(await r.blob());$('sppgix').hidden=false;m.textContent='ছবিতে চেপে ধরে সেভ করো।';}
  catch(err){m.textContent='ছবি তৈরি হয়নি ('+err.message+')। key, ক্রেডিট আর ইন্টারনেট দেখো।';}
  $('sppggx').disabled=false;
+};
+})();
+</script>
+<style>html body #cgsh [data-pg]{display:none!important}#lgchat img.duopic{display:block;width:100%;max-width:320px;border-radius:14px}</style>
+<script>
+(()=>{
+const read=k=>{try{return JSON.parse(localStorage.getItem(k)||'""');}catch(_){return '';}};
+const bad=/দুষ্ট|নগ্ন|সেক্স|হট|যৌন|শিশু|বাচ্চা|nude|naked|nsfw|sex|porn|\bhot\b|naughty|seductive|lingerie|bikini|cleavage|child|\bkid|teen|school/i;
+window.__duoPic=(v,msg,bot,esc)=>{
+ if(!/(পিক|ছবি|ফটো|\bpic\b|photo|picture|selfie|সেলফি)/i.test(v)||!/(বানা|দাও|দেও|দিবা|পাঠা|তৈরি|আঁক|make|send|create|generate|draw)/i.test(v))return false;
+ msg(esc(v));
+ if(bad.test(v)){bot('উঁহু, ওই রকম ছবি আমি দিই না 🙂 সুন্দর রোমান্টিক কিছু চাও, বানিয়ে দিচ্ছি।');return true;}
+ const b=bot('<span class="lgdots"><i></i><i></i><i></i></span>');if(!b)return true;
+ (async()=>{try{
+  const her=window.__mate==='f'?'a handsome adult man, age 25':'a pretty adult woman, age 25';
+  let scene='';const gk=read('sp_gkey');
+  if(gk)try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':gk},body:JSON.stringify({contents:[{parts:[{text:'Turn this chat request into a short English image description of a modest, non-sexual scene. If it asks for anything sexual, suggestive, involving minors or a real named person, answer only REFUSE. Request: '+v}]}]})});
+   if(r.ok){const x=await r.text(),t=j=>(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');try{scene=t(JSON.parse(x));}catch(_){scene=x.split('\n').filter(l=>l.startsWith('data:')).map(l=>{try{return t(JSON.parse(l.slice(5)));}catch(_){return '';}}).join('');}scene=scene.trim();}}catch(_){}
+  if(/^REFUSE/i.test(scene)){b.textContent='উঁহু, ওই রকম ছবি আমি দিই না 🙂';return;}
+  const q=her+', '+(scene||v).slice(0,300)+', warm romantic portrait, fully clothed, modest, non-sexual';
+  const r=await fetch('https://sensi-img.mdalaminkhan6527.workers.dev/?q='+encodeURIComponent(q));
+  if(!r.ok)throw new Error(r.status);
+  const bm=await createImageBitmap(await r.blob()),c=document.createElement('canvas');c.width=384;c.height=Math.round(384*bm.height/bm.width);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+  b.innerHTML='এই নাও 💗<img class="duopic" alt="সঙ্গীর পাঠানো AI ছবি" src="'+c.toDataURL('image/jpeg',.7)+'">';
+ }catch(e){
+  b.textContent='ছবিটা পাঠাতে পারলাম না 🥺 ('+e.message+') নেট দেখে একটু পরে আবার চাও।';}})();
+ return true;
 };
 })();
 </script>
