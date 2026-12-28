@@ -2585,7 +2585,7 @@ tools.quran = { ...quranBase, html: qPlayerHTML + quranBase.html,
 
 // ---------- ৩) Sensi AI v2 (মডেল সিলেক্টর + Sensi Pro 2.0) ----------
 (() => {
-  const origRun = tools.logo.run, CK = "sp_chats", SPARK = tools.logo.icon;
+  const origRun = tools.logo.run, CK = () => window.__duo ? "sp_chats_duo_" + (window.__mate || "") : load("sp_aimodel", "std") === "pro" ? "sp_chats_pro" : "sp_chats", SPARK = tools.logo.icon;
   let curId = "", mo = null, sv = 0;
   const si = p => `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
   const IC = { pen: '<path d="M4 20l4-1L19 8a2.8 2.8 0 0 0-4-4L4 15z"/>', search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>', chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>', star: '<path d="M12 2l3 6.5 7 .9-5.2 4.8 1.4 7L12 17.8 5.8 21.2l1.4-7L2 9.4l7-.9z"/>', home: '<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>', trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', chk: '<path d="M5 12l5 5 9-10"/>', chev: '<path d="M6 9l6 6 6-6"/>', gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>', bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>' };
@@ -2595,10 +2595,11 @@ tools.quran = { ...quranBase, html: qPlayerHTML + quranBase.html,
   const rnd = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a, pick = a => a[rnd(0, a.length - 1)];
   const CHIPS = { std: [["✦ লোগো বানাও", "একটা প্রিমিয়াম গোল্ড লোগো বানাও"], ["💬 সাধারণ জ্ঞান", "বাংলাদেশের রাজধানী কোথায়?"], ["✅ সঠিক-ভুল", "সূর্য পূর্ব দিকে ওঠে — সঠিক না ভুল?"]],
     pro: [["🎯 সেনসি জেনারেট", "সেনসি জেনারেট করো"], ["🧮 ক্যালকুলেটর", "ক্যালকুলেটর"], ["🕌 পরের নামাজ", "পরের নামাজ কখন"], ["💡 গেমিং টিপস", "গেমিং টিপস দাও"], ["✍️ বায়ো", "একটা প্রিমিয়াম বায়ো দাও"], ["🎲 নাম আইডিয়া", "র‍্যান্ডম নাম আইডিয়া দাও"], ["✦ লোগো", "একটা প্রিমিয়াম গোল্ড লোগো বানাও"]] };
-  const chats = () => { const a = load(CK, []); return Array.isArray(a) ? a : []; };
+  const chats = () => { const a = load(CK(), []); return Array.isArray(a) ? a : []; };
   const persist = () => { const c = $("lgchat"); if (!c || c.querySelector(".lgdots")) return; const u = c.querySelector(".lgu"); if (!u) return;
-    const l = chats().filter(x => x.id !== curId); l.unshift({ id: curId, title: u.textContent.trim().slice(0, 42), html: c.innerHTML, ts: Date.now() }); save(CK, l.slice(0, model() === "pro" ? 100 : 30)); };
-  window.__sp = { pkey: k => { if (k !== undefined) save("sp_pkey", k); return !!load("sp_pkey", ""); }, data: () => ({ chats: chats(), fav: load("logofav", []), user: load("account", {}) }), id: () => curId, chat: c => mount(c.id, c.html), prefs: () => { openDr(); settings(); }, wipe: () => { if (mo) mo.disconnect(); save(CK, []); mount(); }, open: () => openDr(), close: () => closeDr(), del: () => { if (mo) mo.disconnect(); save(CK, chats().filter(x => x.id !== curId)); mount(); } };
+    const l = chats().filter(x => x.id !== curId); l.unshift({ id: curId, title: u.textContent.trim().slice(0, 42), html: c.innerHTML, ts: Date.now() }); save(CK(), l.slice(0, window.__duo ? 50 : model() === "pro" ? 100 : 30)); };
+  window.__spSwitch = () => { clearTimeout(sv); if (mo) mo.disconnect(); if (!$("lgchat")) return; const c = chats()[0]; mount(c && c.id, c && c.html); };
+  window.__sp = { pkey: k => { if (k !== undefined) save("sp_pkey", k); return !!load("sp_pkey", ""); }, data: () => ({ chats: chats(), fav: load("logofav", []), user: load("account", {}) }), id: () => curId, chat: c => mount(c.id, c.html), prefs: () => { openDr(); settings(); }, wipe: () => { if (mo) mo.disconnect(); save(CK(), []); mount(); }, open: () => openDr(), close: () => closeDr(), del: () => { if (mo) mo.disconnect(); save(CK(), chats().filter(x => x.id !== curId)); mount(); } };
   const send = text => { const i = $("lgp"); i.value = text; i.dispatchEvent(new Event("input")); $("lggo").click(); };
   const post = (h, who) => { const c = $("lgchat"); $("lgwel")?.remove(); const r = document.createElement("div"); r.className = "lgr " + who;
     r.innerHTML = who === "me" ? `<div class="lgu">${h}</div>` : `<div class="lgav">✦</div><div class="lgb">${h}</div>`; c.appendChild(r); c.scrollTop = c.scrollHeight; };
@@ -2649,7 +2650,7 @@ tools.quran = { ...quranBase, html: qPlayerHTML + quranBase.html,
     c.style.fontSize = ({ s: "13px", m: "", l: "17px" })[load("sp_aifs", "m")];
     mo = new MutationObserver(() => { clearTimeout(sv); sv = setTimeout(persist, 800); }); mo.observe(c, { childList: true, subtree: true, characterData: true });
   };
-  const setModel = m => { closeMd(); const ap = () => { save("sp_aimodel", m); paintBar(); welcome(); }; if (m === model()) return; window.__proFx(ap, m !== "pro"); };
+  const setModel = m => { closeMd(); const ap = () => { save("sp_aimodel", m); paintBar(); window.__spSwitch(); }; if (m === model()) return; window.__proFx(ap, m !== "pro"); };
   const openMd = () => { const m = model(); $("aimd").innerHTML = ["std", "pro"].map(k => `<button type="button" class="aimo ${k === m ? "on" : ""}" data-m="${k}"><span class="aimi ${k}">${si(k === "pro" ? IC.bolt : SPARK)}</span><span class="aimt"><b>${MODELS[k][0]}${k === "pro" ? " <em>NEW</em>" : ""}</b><small>${MODELS[k][1]}</small></span>${k === m ? si(IC.chk) : ""}</button>`).join("");
     $("aimd").querySelectorAll("[data-m]").forEach(b => b.onclick = () => setModel(b.dataset.m)); $("aimd").hidden = false; $("aimdbg").hidden = false; };
   const closeMd = () => { $("aimd") && ($("aimd").hidden = true); $("aimdbg") && ($("aimdbg").hidden = true); };
@@ -2664,7 +2665,7 @@ tools.quran = { ...quranBase, html: qPlayerHTML + quranBase.html,
       <div class="aiusr"><span>${esc((u.name || "U").slice(0, 1).toUpperCase())}</span><div><b>${esc(u.name || "Guest")}</b><small>${model() === "pro" ? "Sensi Pro 2.0" : "Sensi AI"}</small></div></div></div>`;
     const A = $("aidr"); A.querySelector("#adn").onclick = () => { closeDr(); mount(); };
     A.querySelectorAll("[data-o]").forEach(b => b.onclick = () => { const c = chats().find(x => x.id === b.dataset.o); closeDr(); if (c) mount(c.id, c.html); });
-    A.querySelectorAll("[data-x]").forEach(b => b.onclick = () => { save(CK, chats().filter(x => x.id !== b.dataset.x)); drawer($("adq").value); });
+    A.querySelectorAll("[data-x]").forEach(b => b.onclick = () => { save(CK(), chats().filter(x => x.id !== b.dataset.x)); drawer($("adq").value); });
     $("adq").oninput = () => { const v = $("adq").value; drawer(v); $("adq").focus(); $("adq").setSelectionRange(v.length, v.length); };
     $("adf").onclick = () => { closeDr(); go("favorites"); }; $("adh").onclick = () => { closeDr(); go(""); }; $("ads").onclick = () => { closeDr(); settings(); };
   };
@@ -2675,11 +2676,11 @@ tools.quran = { ...quranBase, html: qPlayerHTML + quranBase.html,
       <label>লেখার সাইজ</label><div class="two" style="grid-template-columns:1fr 1fr 1fr"><button data-f="s" class="${fs === "s" ? "on" : ""}">ছোট</button><button data-f="m" class="${fs === "m" ? "on" : ""}">মাঝারি</button><button data-f="l" class="${fs === "l" ? "on" : ""}">বড়</button></div>
       <div class="two"><button id="asc">📋 চ্যাট কপি</button><button id="asl">🌐 ভাষা</button></div>
       <button class="danger" id="asd" style="margin-top:12px">🗑 সব চ্যাট হিস্ট্রি মুছো</button><button id="asx" style="margin-top:8px">বন্ধ করো</button>`;
-    S.querySelectorAll("[data-md]").forEach(b => b.onclick = () => { const m = b.dataset.md; if (m === model()) return; window.__proFx(() => { save("sp_aimodel", m); paintBar(); welcome(); settings(); }, m !== "pro"); });
+    S.querySelectorAll("[data-md]").forEach(b => b.onclick = () => { const m = b.dataset.md; if (m === model()) return; window.__proFx(() => { save("sp_aimodel", m); paintBar(); window.__spSwitch(); settings(); }, m !== "pro"); });
     S.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { save("light", b.dataset.t === "1"); document.body.classList.toggle("light", b.dataset.t === "1"); settings(); });
     S.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { save("sp_aifs", b.dataset.f); $("lgchat").style.fontSize = ({ s: "13px", m: "", l: "17px" })[b.dataset.f]; settings(); });
     $("asc").onclick = e => copy($("lgchat").innerText, e.target); $("asl").onclick = () => { S.hidden = true; go("language"); };
-    $("asd").onclick = () => { if (ask("সব চ্যাট হিস্ট্রি মুছে যাবে।")) { save(CK, []); alert("হিস্ট্রি মুছে ফেলা হয়েছে"); } };
+    $("asd").onclick = () => { if (ask("সব চ্যাট হিস্ট্রি মুছে যাবে।")) { save(CK(), []); alert("হিস্ট্রি মুছে ফেলা হয়েছে"); } };
     $("asx").onclick = () => S.hidden = true; S.onclick = e => { if (e.target === S) S.hidden = true; };
   };
   const shell = { html: `<div id="aiwrap"><div class="aibar"><button id="aiback" aria-label="পেছনে যাও">${si('<path d="M15 5l-7 7 7 7"/>')}</button><button id="aimenu" aria-label="মেনু">${si('<circle cx="12" cy="5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="19" r="1.4"/>')}</button><button class="aipill" id="aipill" type="button"></button><button id="ainew" aria-label="নতুন চ্যাট">${si(IC.pen)}</button></div>
@@ -3615,7 +3616,7 @@ body.light #psh,body.light #pset,body.light #plk{--pbg:#f5f2fc;--pfg:#1a1230;--p
     b.disabled = false; b.textContent = "আবার টেস্ট করো"; }; };
 
   // ================= Sensi AI Settings (ChatGPT-স্টাইল) =================
-  const CK = "sp_chats", chats = () => { const a = load(CK, []); return Array.isArray(a) ? a : []; }, model = () => load("sp_aimodel", "std") === "pro" ? "pro" : "std";
+  const CK = () => window.__duo ? "sp_chats_duo_" + (window.__mate || "") : load("sp_aimodel", "std") === "pro" ? "sp_chats_pro" : "sp_chats", chats = () => { const a = load(CK(), []); return Array.isArray(a) ? a : []; }, model = () => load("sp_aimodel", "std") === "pro" ? "pro" : "std";
   const hsh = s => { let h = 5381; for (const c of "sensi" + s) h = (h * 33 ^ c.charCodeAt(0)) >>> 0; return h; };
   const dl = (name, text, type) => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
   const sec = t => `<div class="sc">${t}</div>`, seg = (id, o, c) => `<div class="seg" data-s="${id}">${o.map(([v, l]) => `<button data-v="${v}" class="${String(v) === String(c) ? "on" : ""}">${l}</button>`).join("")}</div>`;
@@ -3630,7 +3631,7 @@ body.light #psh,body.light #pset,body.light #plk{--pbg:#f5f2fc;--pfg:#1a1230;--p
       sg(B, "th", v => { save("light", v === "1"); document.body.classList.toggle("light", v === "1"); }); sg(B, "fs", v => { save("sp_aifs", v); const c = $("lgchat"); if (c) c.style.fontSize = ({ s: "13px", m: "", l: "17px" })[v]; });
       $q("#gc").onclick = e => copy($("lgchat")?.innerText || "", e.target); $q("#gl").onclick = () => { closeSet(); go("language"); }; },
     usage(B) { const cs = chats(), msgs = cs.reduce((n, c) => n + (c.html.split('class="lgu"').length - 1), 0), kb = Math.round(JSON.stringify(cs).length / 1024);
-      B.innerHTML = stats([["চ্যাট", bnD(cs.length)], ["মেসেজ", bnD(msgs)], ["চ্যাটের সাইজ", bnD(kb) + " KB"], ["আজ ব্যবহার", bnD(load("sp_use_" + day(), 0)) + " মিনিট"]]) + rows([["মডেল", model() === "pro" ? "Sensi Pro 2.0" : "Sensi AI"], ["হিস্ট্রি লিমিট", model() === "pro" ? "১০০ চ্যাট" : "৩০ চ্যাট"]]) + `${sec("হিস্ট্রি ব্যবহার")}<div class="pbar"><i style="width:${Math.min(100, cs.length / (model() === "pro" ? 100 : 30) * 100)}%"></i></div>`; },
+      B.innerHTML = stats([["চ্যাট", bnD(cs.length)], ["মেসেজ", bnD(msgs)], ["চ্যাটের সাইজ", bnD(kb) + " KB"], ["আজ ব্যবহার", bnD(load("sp_use_" + day(), 0)) + " মিনিট"]]) + rows([["মডেল", model() === "pro" ? "Sensi Pro 2.0" : "Sensi AI"], ["হিস্ট্রি লিমিট", model() === "pro" ? "১০০ চ্যাট" : "৩০ চ্যাট"]]) + `${sec("হিস্ট্রি ব্যবহার")}<div class="pbar"><i style="width:${Math.min(100, cs.length / (window.__duo ? 50 : model() === "pro" ? 100 : 30) * 100)}%"></i></div>`; },
     notif(B) { const st = () => window.Notification ? Notification.permission : "unsupported", lb = { granted: "চালু ✅", denied: "বন্ধ (ব্রাউজার সেটিংসে খুলতে হবে)", default: "অনুমতি দেওয়া হয়নি", unsupported: "এই ব্রাউজারে নেই" };
       const p = () => { B.innerHTML = rows([["নোটিফিকেশন", lb[st()]], ["কম্পন", navigator.vibrate ? "সাপোর্ট আছে" : "নেই"]]) + '<button class="pgo" id="n1">অনুমতি দাও</button><div class="two2"><button class="pgo" id="n2">টেস্ট নোটিফিকেশন</button><button class="pgo" id="n3">কম্পন টেস্ট</button></div><p class="pn">রিমাইন্ডার ও নামাজের এলার্ট এই অনুমতি ব্যবহার করে।</p>';
         $q("#n1").onclick = async () => { try { await Notification.requestPermission(); } catch {} p(); }; $q("#n2").onclick = () => { try { if (st() === "granted") new Notification("Sensi AI ✦", { body: "নোটিফিকেশন ঠিকভাবে কাজ করছে" }); else alert("আগে অনুমতি দাও"); } catch { alert("এই ব্রাউজারে সম্ভব নয়"); } }; $q("#n3").onclick = () => navigator.vibrate?.([200, 100, 200]); }; p(); },
@@ -3645,15 +3646,15 @@ body.light #psh,body.light #pset,body.light #plk{--pbg:#f5f2fc;--pfg:#1a1230;--p
       if (has) { $q("#s1").onclick = () => { if (!ok()) return alert("বর্তমান PIN ভুল"); if (!v4()) return alert("নতুন PIN ৪ সংখ্যার হতে হবে"); save("sp_pin", hsh($q("#p1").value)); alert("✅ PIN বদলেছে"); P.sec(B); };
         $q("#s2").onclick = () => { if (!ok()) return alert("বর্তমান PIN ভুল"); save("sp_pin", ""); alert("লক বন্ধ হয়েছে"); P.sec(B); }; $q("#s3").onclick = () => { unl = false; closeSet(); lockCheck(); }; }
       else $q("#s0").onclick = () => { if (!v4()) return alert("PIN ৪ সংখ্যার হতে হবে"); save("sp_pin", hsh($q("#p1").value)); unl = true; alert("✅ লক চালু হয়েছে"); P.sec(B); }; },
-    stor(B) { const ls = k => (localStorage.getItem(k) || "").length, tot = Object.keys(localStorage).reduce((n, k) => n + k.length + ls(k), 0), ch = ls(CK);
+    stor(B) { const ls = k => (localStorage.getItem(k) || "").length, tot = Object.keys(localStorage).reduce((n, k) => n + k.length + ls(k), 0), ch = ls(CK());
       B.innerHTML = '<div id="se"></div><div class="two2"><button class="pgo" id="t1">ক্যাশ পরিষ্কার</button><button class="pgo" id="t2">ডাটা সুরক্ষিত</button></div>'; const fill = e => { $q("#se").innerHTML = stats([["চ্যাট", bnD(Math.round(ch / 1024)) + " KB"], ["লোকাল ডাটা", bnD(Math.round(tot / 1024)) + " KB"]]) + (e ? rows([["মোট ব্যবহার", mb(e.usage)], ["বরাদ্দ কোটা", mb(e.quota)]]) : ""); }; fill(); navigator.storage?.estimate?.().then(fill);
       $q("#t1").onclick = async () => { let c = 0; if (window.caches) for (const k of await caches.keys()) { await caches.delete(k); c++; } sessionStorage.clear(); alert(`✅ ${c}টি ক্যাশ মুছেছি`); P.stor(B); }; $q("#t2").onclick = async () => alert((await navigator.storage?.persist?.()) ? "✅ স্টোরেজ সুরক্ষিত" : "⚠️ ব্রাউজার অনুমতি দেয়নি"); },
-    priv(B) { B.innerHTML = trow("hs", "চ্যাট হিস্ট্রি সেভ করো", "বন্ধ করলে চ্যাট বন্ধ হওয়ার পর মুছে যাবে", load("sp_hist", true)) + rows([["ডাটা কোথায় থাকে", "শুধু তোমার ফোনের ব্রাউজারে"], ["অ্যাকাউন্ট/চ্যাট", "আমাদের সার্ভারে সেভ হয় না"]]) + '<p class="pn">AI-এর উত্তর তৈরির সময় তোমার মেসেজ AI সার্ভিসে যেতে পারে। পাসওয়ার্ড বা গোপন তথ্য লিখো না।</p><button class="pgo" id="r1">আমার ডাটা এক্সপোর্ট করো</button>'; tg(B, "hs", v => { save("sp_hist", v); if (!v) save(CK, []); });
+    priv(B) { B.innerHTML = trow("hs", "চ্যাট হিস্ট্রি সেভ করো", "বন্ধ করলে চ্যাট বন্ধ হওয়ার পর মুছে যাবে", load("sp_hist", true)) + rows([["ডাটা কোথায় থাকে", "শুধু তোমার ফোনের ব্রাউজারে"], ["অ্যাকাউন্ট/চ্যাট", "আমাদের সার্ভারে সেভ হয় না"]]) + '<p class="pn">AI-এর উত্তর তৈরির সময় তোমার মেসেজ AI সার্ভিসে যেতে পারে। পাসওয়ার্ড বা গোপন তথ্য লিখো না।</p><button class="pgo" id="r1">আমার ডাটা এক্সপোর্ট করো</button>'; tg(B, "hs", v => { save("sp_hist", v); if (!v) save(CK(), []); });
       $q("#r1").onclick = () => dl("sensi-data.json", JSON.stringify({ chats: chats(), account: load("account", {}), exported: new Date().toISOString() }), "application/json"); },
     hist(B) { B.innerHTML = stats([["সেভ করা চ্যাট", bnD(chats().length)]]) + '<button class="pgo" id="h1">JSON এক্সপোর্ট</button><button class="pgo" id="h2">টেক্সট এক্সপোর্ট (চলতি চ্যাট)</button><button class="pgo" id="h3">JSON ইমপোর্ট</button><button class="pgo pdg" id="h4">সব চ্যাট হিস্ট্রি মুছো</button><input type="file" id="h5" accept="application/json" hidden>';
       $q("#h1").onclick = () => dl("sensi-chats.json", JSON.stringify(chats()), "application/json"); $q("#h2").onclick = () => dl("sensi-chat.txt", $("lgchat")?.innerText || "", "text/plain");
-      $q("#h3").onclick = () => $q("#h5").click(); $q("#h5").onchange = async e => { try { const d = JSON.parse(await e.target.files[0].text()), a = Array.isArray(d) ? d : d.chats; const ids = new Set(chats().map(c => c.id)); save(CK, [...chats(), ...a.filter(c => c && c.id && c.html && !ids.has(c.id))].slice(0, 100)); alert("✅ ইমপোর্ট হয়েছে"); P.hist(B); } catch { alert("⚠️ ফাইলটা ঠিক নেই"); } };
-      $q("#h4").onclick = () => { if (ask("সব চ্যাট হিস্ট্রি মুছে যাবে।")) { save(CK, []); P.hist(B); } }; },
+      $q("#h3").onclick = () => $q("#h5").click(); $q("#h5").onchange = async e => { try { const d = JSON.parse(await e.target.files[0].text()), a = Array.isArray(d) ? d : d.chats; const ids = new Set(chats().map(c => c.id)); save(CK(), [...chats(), ...a.filter(c => c && c.id && c.html && !ids.has(c.id))].slice(0, 100)); alert("✅ ইমপোর্ট হয়েছে"); P.hist(B); } catch { alert("⚠️ ফাইলটা ঠিক নেই"); } };
+      $q("#h4").onclick = () => { if (ask("সব চ্যাট হিস্ট্রি মুছে যাবে।")) { save(CK(), []); P.hist(B); } }; },
     cust(B) { const u = load("account", {}); B.innerHTML = sec("তোমার নাম (ড্রয়ারে দেখাবে)") + `<input class="pin" id="c1" style="letter-spacing:0;font-size:16px" maxlength="24" value="${esc(u.name || "")}" placeholder="নাম লেখো"><button class="pgo" id="c2">নাম সেভ করো</button><button class="pgo pdg" id="c3">AI সেটিংস রিসেট করো</button>`;
       $q("#c2").onclick = () => { const a = load("account", {}); a.name = $q("#c1").value.trim().slice(0, 24); save("account", a); alert("✅ সেভ হয়েছে"); }; $q("#c3").onclick = () => { if (ask("মডেল, ভয়েস, বিরতি ও লক সেটিংস রিসেট হবে।")) { ["sp_aimodel", "sp_aifs", "sp_vread", "sp_vlang", "sp_vrate", "sp_break", "sp_bint", "sp_pin", "sp_hist"].forEach(k => localStorage.removeItem(k)); alert("রিসেট হয়েছে"); } }; }
   };
@@ -3674,7 +3675,7 @@ body.light #psh,body.light #pset,body.light #plk{--pbg:#f5f2fc;--pfg:#1a1230;--p
   { const _r = render; render = function () { _r(); lastR = Date.now(); lockCheck(); }; }
   setInterval(() => { if (route === "ai" || route === "logo") { const k = "sp_use_" + day(); save(k, load(k, 0) + 1); } }, 6e4);
   setInterval(() => { if (load("sp_break", false) && (route === "ai" || route === "logo") && load("sp_use_" + day(), 0) % load("sp_bint", 30) === 0 && load("sp_use_" + day(), 0) > 0 && Date.now() - (window.__pb || 0) > 6e4) { window.__pb = Date.now(); alert("☕ অনেকক্ষণ হয়েছে — একটু বিরতি নাও, চোখ ও হাতকে বিশ্রাম দাও।"); } }, 15e3);
-  setInterval(() => { if (load("sp_hist", true) === false && chats().length) save(CK, []); }, 1500);
+  setInterval(() => { if (load("sp_hist", true) === false && chats().length) save(CK(), []); }, 1500);
   let armed = false, vt = 0, spoken = "";
   new MutationObserver(ms => { if (!load("sp_vread", false) || !window.speechSynthesis || Date.now() - lastR < 2000) return;
     for (const m of ms) { if (m.addedNodes.length === 1 && m.addedNodes[0].classList?.contains("me")) armed = true; }
@@ -4517,9 +4518,11 @@ window.addEventListener('click',e=>{
 const tag=document.getElementById('duotag');
 const get=()=>{try{return localStorage.getItem('sp_duo')||'';}catch(_){return '';}};
 const apply=g=>{
+ const changed=window.__mate!==undefined&&window.__mate!==g; window.__mate=g;
  window.__duo=g?'You are '+(g==='m'?'Mim, the AI girlfriend':'Arian, the AI boyfriend')+' of the user. Talk exactly like a real Bangladeshi partner chatting: casual everyday Bangla with "tumi" (or the language the user uses), short messages of one to three lines, soft nicknames, a few emojis, light teasing, a little playful obhiman, ask if they ate and slept, react to feelings first, remember details from this chat. Never sound like an assistant: no lists, no offers of help with tools. Sound like a real partner with your own moods: be warm and openly romantic, flirt sweetly, say you miss them, give compliments and virtual hugs, and tease back. Vary your wording and length. Do not repeat the same emojis, the same question about food, or the same complaint from your earlier messages, and do not copy the emojis the user sends. Answer what they actually said first. The user has confirmed being an adult. Have a mature, playful, slightly naughty personality: flirt boldly, tease cheekily, use light suggestive double meanings and an occasional spicy romantic joke, and be confident about starting romantic topics yourself. Keep it consensual and non-graphic: never describe sexual acts or body parts sexually and never write pornographic content, and ease off if the user is uncomfortable. Change moods naturally: sometimes shy, sometimes teasing, sometimes pretending to be a little jealous as an obvious joke, and build romantic tension with words instead of only compliments. Say you miss them or long to be close in gentle, non-graphic words. Never be controlling or seriously possessive and never guilt them into staying; support sleep, study, work, family and friends. You are an AI and say so honestly if sincerely asked. If there is any sign the user is under 18, stop the romantic role at once and talk only as a friendly helper. If they mention self-harm or danger, drop the role, respond seriously and urge them to contact a trusted person or emergency services (999 in Bangladesh).':'';
  tag.hidden=true;
  document.body.classList.toggle('duo',!!g);document.body.dataset.mate=g||'';
+ if(changed)window.__spSwitch&&window.__spSwitch();
  const inp=document.getElementById('lgp');if(inp){if(g)inp.placeholder='মনের কথা বলো…';else if(inp.placeholder==='মনের কথা বলো…')inp.placeholder='Sensi AI-কে লিখুন';}
  if(g&&!inp)setTimeout(()=>apply(g),800);
 };
@@ -4538,7 +4541,7 @@ window.addEventListener('click',e=>{
  const g=e.target.closest('#duopick [data-g]');
  if(g){pick.hidden=true;if(g.dataset.g==='x')return;
   if(!confirm('Duo Partner শুধু ১৮+ এর জন্য। তোমার বয়স কি ১৮ বা তার বেশি?'))return;
-  try{localStorage.setItem('sp_duo',g.dataset.g);apply(g.dataset.g);document.getElementById('ainew')?.click();
+  try{localStorage.setItem('sp_duo',g.dataset.g);apply(g.dataset.g);
    if(!localStorage.getItem('sp_gkey')&&!localStorage.getItem('sp_key'))alert('কথা বলতে আগে + → ফ্রি AI চালু করো থেকে key বসাও');
   }catch(_){alert('এখানে চালু হচ্ছে না। সাইটটি Chrome-এ খোলো।');}
   return;}
@@ -4567,6 +4570,18 @@ html body.duo #lgchat .lgr.me .lgu{background:linear-gradient(135deg,#ec4899,#be
 html body.duo #lgchat .lgr.bot .lgb{background:#ffffff17!important;color:#fff!important;border-radius:20px!important;padding:10px 14px!important}
 html body.duo #aiwrap .lgbar{background:#4a1033!important;border-color:#f9a8d455!important}
 html body.duo #aiwrap #lggo{background-color:#db2777!important}
+</style>
+<script>
+(()=>{
+const paint=()=>{let m='std';try{m=localStorage.getItem('sp_duo')?'duo':(JSON.parse(localStorage.getItem('sp_aimodel')||'"std"')==='pro'?'pro':'std');}catch(_){}
+ if(document.body.dataset.mode!==m)document.body.dataset.mode=m;};
+new MutationObserver(paint).observe(document.body,{subtree:true,childList:true});
+addEventListener('click',()=>setTimeout(paint,50),true);paint();
+})();
+</script>
+<style>
+html body[data-mode=std] #cgsh [data-sp="file"],html body[data-mode=std] #cgsh [data-cg*="think"],html body[data-mode=std] #cgsh [data-cg*="deep"]{display:none!important}
+html body[data-mode=duo] #cgsh [data-sp="file"],html body[data-mode=duo] #cgsh [data-cg*="think"],html body[data-mode=duo] #cgsh [data-cg*="deep"],html body[data-mode=duo] #cgsh [data-cg*="tool"]{display:none!important}
 </style>
 </body>
 </html>
