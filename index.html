@@ -3067,7 +3067,7 @@ body.light.aipage #lg{background:none}
       for (let i = 0; i < d.length; i += 4) { br += d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11; const q = (d[i] >> 5) + "," + (d[i + 1] >> 5) + "," + (d[i + 2] >> 5); B[q] = (B[q] || 0) + 1; }
       const cols = Object.entries(B).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([q]) => "#" + q.split(",").map(n => (n * 32 + 16).toString(16).padStart(2, "0")).join("")); br /= 1600;
       const i = $("lgp"), cap = i.value.trim(); i.value = ""; i.style.height = "auto"; msg(`<img class="mxi" src="${th}"><div>📷 ${esc(cap || "ছবি")}</div>`);
-      if (load("sp_gkey", "")) { const bg = document.createElement("canvas"), q = Math.min(1, 1600 / Math.max(W, H)); bg.width = Math.round(W * q); bg.height = Math.round(H * q); bg.getContext("2d").drawImage(im, 0, 0, bg.width, bg.height); seeImg(bg.toDataURL("image/jpeg", .85).split(",")[1], cap); return; }
+      if (load("sp_gkey", "")) { const bg = document.createElement("canvas"), q = Math.min(1, 1280 / Math.max(W, H)); bg.width = Math.round(W * q); bg.height = Math.round(H * q); bg.getContext("2d").drawImage(im, 0, 0, bg.width, bg.height); seeImg(bg.toDataURL("image/jpeg", .85).split(",")[1], cap); return; }
       if (load("sp_key", "") && isPro()) { const bg = document.createElement("canvas"), q = Math.min(1, 1024 / Math.max(W, H)); bg.width = Math.round(W * q); bg.height = Math.round(H * q); bg.getContext("2d").drawImage(im, 0, 0, bg.width, bg.height); ask(bg.toDataURL("image/jpeg", .8).split(",")[1]); return; }
       const r = W / H, shot = Math.max(r, 1 / r) > 1.7, kb = Math.round(f.size / 1024);
       rep(`<b>🖼 ছবিটা পেয়েছি</b><br>সাইজ: <b>${bnD(W)}×${bnD(H)}</b> • ${W > H ? "ল্যান্ডস্কেপ" : W < H ? "পোর্ট্রেট" : "স্কয়ার"} • ${bnD(kb)} KB<br>উজ্জ্বলতা: <b>${br > 150 ? "উজ্জ্বল ☀️" : br > 80 ? "মাঝারি 🌤" : "অন্ধকার 🌙"}</b><br>প্রধান রং (ট্যাপ করলে কপি):<br>${cols.map(c => `<button type="button" class="mxc" style="background:${c}" data-mx="cp|${c}"></button>`).join("")}${shot ? "<br><small>ফোন-স্ক্রিনশটের মতো মনে হচ্ছে — সেনসি মেলাতে <code>/check</code> লিখো।</small>" : ""}<br>${cap ? `<small>✍️ তোমার লেখা: “${esc(cap)}”</small><br>` : ""}<small>ℹ️ আমি ছবির ভেতরের লেখা বা মুখ বুঝতে পারি না — রং, সাইজ ও উজ্জ্বলতা বিশ্লেষণ করতে পারি।</small>`); URL.revokeObjectURL(im.src); };
@@ -4738,11 +4738,11 @@ const add=()=>{const p=document.getElementById('pro');if(p&&p.firstChild&&!docum
 new MutationObserver(add).observe(document.body,{childList:true,subtree:true});add();})();
 </script>
 <script id="spfollow">
-/* Mim/Arian follow-up: no reply for 1-2 minutes while the chat is open. At most 3 messages, then quiet until the user writes. */
+/* Mim/Arian follow-up: no reply for 1-2 minutes while the chat is open. At most 6 messages, then quiet until the user writes. */
 (()=>{
-const wait=window.__followMs||[75000,20000,150000];
+const wait=window.__followMs||[75000,15000,20000,45000,60000,150000];
 const stopWords=/bye|by\b|ghum|gum|busy|pore|porashona|kaj|msg (diba|dio|dibi) na|বাই|ঘুম|ব্যস্ত|পরে|পড়|কাজ|মেসেজ (দিও|দিবা|দিবি) না/i;
-let key='',since=0,sent=0;
+let key='',since=0,sent=0;const pool_n=6;
 setInterval(()=>{
  const c=document.getElementById('lgchat'),i=document.getElementById('lgp');
  if(!window.__duo||!c||!i||i.offsetParent===null||document.hidden){since=Date.now();return;}
@@ -4751,10 +4751,10 @@ setInterval(()=>{
  const said=mine[mine.length-1].textContent.trim(),k=window.__mate+'|'+mine.length+'|'+said;
  if(k!==key){key=k;sent=0;since=Date.now();return;}
  if(i.value.trim()){since=Date.now();return;}
- if(sent>2||stopWords.test(said)||Date.now()-since<wait[sent])return;
+ if(sent>=pool_n||stopWords.test(said)||Date.now()-since<wait[sent])return;
  const bn=/[\u0980-\u09FF]/.test(said);
- const pool=bn?[['ওই 😒','কই গেলা?','এই যে...'],['জানননন','পাখিইই','সিন করে চুপ কেন 😒'],['মিস করতেছি তো 🥹','আচ্ছা, ফ্রি হলে নক দিও 🙂']]
-  :[['Oii 😒','Koiii','Ei je...'],['Jannnn','Pakhiii','Seen kore chup kn 😒'],['Miss kortesi to 🥹','Accha, free hole nok dio 🙂']];
+ const pool=bn?[['ওই 😒','এই যে...'],['কই গেলা?','কইইই'],['জানননন','জান কই গেলা'],['পাখিইই','সিন করে চুপ কেন 😒'],['মিস করতেছি তো 🥹'],['আচ্ছা, ফ্রি হলে নক দিও 🙂']]
+  :[['Oii 😒','Ei je...'],['Koiii','Koi gela?'],['Jannnn','Jan koi gela'],['Pakhiii','Seen kore chup kn 😒'],['Miss kortesi to 🥹'],['Accha, free hole nok dio 🙂']];
  const r=document.createElement('div');r.className='lgr bot';
  const b=document.createElement('div');b.className='lgb';
  b.textContent=pool[sent][Math.floor(Math.random()*pool[sent].length)];
@@ -4763,5 +4763,6 @@ setInterval(()=>{
 },1000);
 })();
 </script>
+<script>addEventListener('load',()=>setTimeout(()=>window.__toast&&window.__toast('নতুন ভার্সন v15 চালু ✓'),3500));</script>
 </body>
 </html>
