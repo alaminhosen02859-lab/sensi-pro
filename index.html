@@ -606,6 +606,12 @@ body.light #lgchat .fbr button{background:#f3e8ff!important;color:#1c1530!import
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#0b0b12">
+<style id="sppic">
+#lg .lgbar.haspic{position:relative!important;padding-top:118px!important;height:auto!important;max-height:none!important;border-radius:28px!important}
+#lg .lgbar #mxpv{position:absolute!important;left:14px;top:12px;display:block;width:96px;height:96px;margin:0;padding:0;background:none;border:0;box-shadow:none}
+#lg .lgbar #mxpv img{width:96px;height:96px;border-radius:18px;object-fit:cover;border:1px solid #fff3;display:block}
+#lg .lgbar #mxpv button{position:absolute!important;right:-8px;top:-8px;width:32px!important;height:32px!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border-radius:50%!important;background:#fff!important;color:#111!important;border:0!important;font-size:15px}
+</style>
 </head>
 <body>
 <div id="app"></div>
@@ -3047,18 +3053,28 @@ body.light.aipage #lg{background:none}
   const save1 = (blob, name) => { const f = new File([blob], name, { type: blob.type }); if (navigator.canShare && navigator.canShare({ files: [f] })) return navigator.share({ files: [f] }).catch(() => {}); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
 
   // ---------- ১) ছবি পাঠানো ----------
+  const seeImg = async (data, cap) => { const m = hist(), b = bot('<span class="lgdots"><i></i><i></i><i></i></span>'); if (!b) return; const ctl = new AbortController(), done = stopper(ctl), tm = setTimeout(() => ctl.abort(), 60000); let t = "";
+    const how = "Look at the attached picture very carefully. Read every piece of text in it exactly (Bangla, English, numbers), notice the objects, people, colours, layout and any screen or error shown, then analyse it and answer. Do not identify a real person from their face. If something is unreadable, say so instead of guessing. For this reply you may write longer than usual. " + (cap ? "The user's question: " + cap : "No question was given, so say what is in the picture and what stands out, in Bengali.");
+    const contents = m.map(x => ({ role: x.role === "assistant" ? "model" : "user", parts: [{ text: String(x.content) }] }));
+    if (contents.length && contents[contents.length - 1].role === "user") contents.pop();
+    contents.push({ role: "user", parts: [{ inline_data: { mime_type: "image/jpeg", data } }, { text: how }] });
+    try { const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:streamGenerateContent?alt=sse", { method: "POST", signal: ctl.signal, headers: { "content-type": "application/json", "x-goog-api-key": load("sp_gkey", "") }, body: JSON.stringify({ system_instruction: { parts: [{ text: SYS() }] }, contents }) });
+      if (!r.ok) throw new Error(r.status); await sse(r, j => (j.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || "").join(""), x => { t = x; live(b)(x); }); if (!t) throw new Error("empty"); b.innerHTML = md(t); }
+    catch (e) { b.innerHTML = (t ? md(t) + "<br>" : "") + "⚠️ ছবিটা পড়তে পারিনি (" + esc(String(e.message)) + ")। একটু পরে আবার পাঠাও।"; }
+    clearTimeout(tm); done(); };
   const sendImg = f => { const im = new Image(); im.onload = () => { const W = im.naturalWidth, H = im.naturalHeight, k = Math.min(1, 360 / Math.max(W, H)), cv = document.createElement("canvas"); cv.width = Math.round(W * k); cv.height = Math.round(H * k); cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
       const th = cv.toDataURL("image/jpeg", .7), s = document.createElement("canvas"); s.width = s.height = 40; const sc = s.getContext("2d"); sc.drawImage(im, 0, 0, 40, 40); const d = sc.getImageData(0, 0, 40, 40).data, B = {}; let br = 0;
       for (let i = 0; i < d.length; i += 4) { br += d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11; const q = (d[i] >> 5) + "," + (d[i + 1] >> 5) + "," + (d[i + 2] >> 5); B[q] = (B[q] || 0) + 1; }
       const cols = Object.entries(B).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([q]) => "#" + q.split(",").map(n => (n * 32 + 16).toString(16).padStart(2, "0")).join("")); br /= 1600;
       const i = $("lgp"), cap = i.value.trim(); i.value = ""; i.style.height = "auto"; msg(`<img class="mxi" src="${th}"><div>📷 ${esc(cap || "ছবি")}</div>`);
+      if (load("sp_gkey", "")) { const bg = document.createElement("canvas"), q = Math.min(1, 1600 / Math.max(W, H)); bg.width = Math.round(W * q); bg.height = Math.round(H * q); bg.getContext("2d").drawImage(im, 0, 0, bg.width, bg.height); seeImg(bg.toDataURL("image/jpeg", .85).split(",")[1], cap); return; }
       if (load("sp_key", "") && isPro()) { const bg = document.createElement("canvas"), q = Math.min(1, 1024 / Math.max(W, H)); bg.width = Math.round(W * q); bg.height = Math.round(H * q); bg.getContext("2d").drawImage(im, 0, 0, bg.width, bg.height); ask(bg.toDataURL("image/jpeg", .8).split(",")[1]); return; }
       const r = W / H, shot = Math.max(r, 1 / r) > 1.7, kb = Math.round(f.size / 1024);
       rep(`<b>🖼 ছবিটা পেয়েছি</b><br>সাইজ: <b>${bnD(W)}×${bnD(H)}</b> • ${W > H ? "ল্যান্ডস্কেপ" : W < H ? "পোর্ট্রেট" : "স্কয়ার"} • ${bnD(kb)} KB<br>উজ্জ্বলতা: <b>${br > 150 ? "উজ্জ্বল ☀️" : br > 80 ? "মাঝারি 🌤" : "অন্ধকার 🌙"}</b><br>প্রধান রং (ট্যাপ করলে কপি):<br>${cols.map(c => `<button type="button" class="mxc" style="background:${c}" data-mx="cp|${c}"></button>`).join("")}${shot ? "<br><small>ফোন-স্ক্রিনশটের মতো মনে হচ্ছে — সেনসি মেলাতে <code>/check</code> লিখো।</small>" : ""}<br>${cap ? `<small>✍️ তোমার লেখা: “${esc(cap)}”</small><br>` : ""}<small>ℹ️ আমি ছবির ভেতরের লেখা বা মুখ বুঝতে পারি না — রং, সাইজ ও উজ্জ্বলতা বিশ্লেষণ করতে পারি।</small>`); URL.revokeObjectURL(im.src); };
     im.onerror = () => rep("⚠️ ছবিটা পড়া যায়নি, অন্য ছবি দিয়ে চেষ্টা করো।"); im.src = URL.createObjectURL(f); };
   let stg = null;
-  const unstage = () => { stg = null; document.getElementById("mxpv")?.remove(); };
-  const pickImg = f => { unstage(); stg = f; const bar = document.querySelector("#lg .lgbar"); if (!bar) return; const d = document.createElement("div"); d.id = "mxpv"; d.innerHTML = `<img src="${URL.createObjectURL(f)}" alt=""><span>ছবি যুক্ত হয়েছে — চাইলে লেখা লিখে সেন্ড করো</span><button type="button" aria-label="সরাও">✕</button>`; d.querySelector("button").onclick = unstage; bar.parentElement.insertBefore(d, bar); $("lgp")?.focus(); };
+  const unstage = () => { stg = null; document.getElementById("mxpv")?.remove(); document.querySelector("#lg .lgbar")?.classList.remove("haspic"); };
+  const pickImg = f => { unstage(); stg = f; const bar = document.querySelector("#lg .lgbar"); if (!bar) return; const d = document.createElement("div"); d.id = "mxpv"; d.innerHTML = `<img src="${URL.createObjectURL(f)}" alt=""><button type="button" aria-label="সরাও">✕</button>`; d.querySelector("button").onclick = unstage; bar.insertBefore(d, bar.firstChild); bar.classList.add("haspic"); $("lgp")?.focus(); };
   const sendStaged = e => { if (!stg) return; if (!document.getElementById("mxpv")) { stg = null; return; } e.stopImmediatePropagation(); e.preventDefault(); const f = stg; unstage(); sendImg(f); };
   window.addEventListener("click", e => { if (e.target.closest && e.target.closest("#lggo")) sendStaged(e); }, true);
   window.addEventListener("keydown", e => { if (e.target.id == "lgp" && e.key == "Enter" && !e.shiftKey) sendStaged(e); }, true);
@@ -4720,6 +4736,32 @@ document.addEventListener('click',async e=>{
 (()=>{const h='<svg id="spr" viewBox="0 0 200 200" fill="none" aria-hidden="true"><g stroke="#00e5ff" stroke-width="3"><circle cx="100" cy="100" r="90" stroke-dasharray="60 18"/><path d="M100 2v34M100 164v34M2 100h34M164 100h34"/></g><g stroke="#ff3d81" stroke-width="5"><circle cx="100" cy="100" r="58" stroke-dasharray="40 51"/></g><circle cx="100" cy="100" r="30" stroke="#7c5cff" stroke-width="2"/><circle class="d" cx="100" cy="100" r="8" fill="#ff3d81"/></svg>';
 const add=()=>{const p=document.getElementById('pro');if(p&&p.firstChild&&!document.getElementById('spr'))p.insertAdjacentHTML('afterbegin',h);};
 new MutationObserver(add).observe(document.body,{childList:true,subtree:true});add();})();
+</script>
+<script id="spfollow">
+/* Mim/Arian follow-up: no reply for 1-2 minutes while the chat is open. At most 3 messages, then quiet until the user writes. */
+(()=>{
+const wait=window.__followMs||[75000,20000,150000];
+const stopWords=/bye|by\b|ghum|gum|busy|pore|porashona|kaj|msg (diba|dio|dibi) na|বাই|ঘুম|ব্যস্ত|পরে|পড়|কাজ|মেসেজ (দিও|দিবা|দিবি) না/i;
+let key='',since=0,sent=0;
+setInterval(()=>{
+ const c=document.getElementById('lgchat'),i=document.getElementById('lgp');
+ if(!window.__duo||!c||!i||i.offsetParent===null||document.hidden){since=Date.now();return;}
+ const rows=c.querySelectorAll('.lgr'),mine=c.querySelectorAll('.lgr.me'),last=rows[rows.length-1];
+ if(!last||!mine.length||!last.classList.contains('bot')||last.querySelector('.lgdots')){since=Date.now();return;}
+ const said=mine[mine.length-1].textContent.trim(),k=window.__mate+'|'+mine.length+'|'+said;
+ if(k!==key){key=k;sent=0;since=Date.now();return;}
+ if(i.value.trim()){since=Date.now();return;}
+ if(sent>2||stopWords.test(said)||Date.now()-since<wait[sent])return;
+ const bn=/[\u0980-\u09FF]/.test(said);
+ const pool=bn?[['ওই 😒','কই গেলা?','এই যে...'],['জানননন','পাখিইই','সিন করে চুপ কেন 😒'],['মিস করতেছি তো 🥹','আচ্ছা, ফ্রি হলে নক দিও 🙂']]
+  :[['Oii 😒','Koiii','Ei je...'],['Jannnn','Pakhiii','Seen kore chup kn 😒'],['Miss kortesi to 🥹','Accha, free hole nok dio 🙂']];
+ const r=document.createElement('div');r.className='lgr bot';
+ const b=document.createElement('div');b.className='lgb';
+ b.textContent=pool[sent][Math.floor(Math.random()*pool[sent].length)];
+ r.appendChild(b);c.appendChild(r);c.scrollTop=c.scrollHeight;
+ sent++;since=Date.now();
+},1000);
+})();
 </script>
 </body>
 </html>
