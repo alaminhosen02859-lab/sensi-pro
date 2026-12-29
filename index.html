@@ -1,6 +1,35 @@
 <!DOCTYPE html>
 <html lang="bn">
-<head><script>
+<head><script id="spbond">
+/* Friend-to-love mission: adds the current stage to the companion's instruction. Runs first so it sits closest to the network. */
+(()=>{
+const native=window.fetch.bind(window);
+const sweet=/ভালোবাস|ভালবাস|মিস কর|সরি|সুন্দর|কিউট|তোকে ছাড়া|valobas|bhalobas|vlobas|miss|sorry|cute|love/i;
+const key=()=>'sp_bond_'+(window.__mate||'x');
+const read=()=>{try{return JSON.parse(localStorage.getItem(key()))||{n:0,last:''}}catch(_){return{n:0,last:''}}};
+window.__bondStage=()=>{const n=read().n;return n>=120?3:n>=70?2:n>=30?1:0};
+const text=[
+"Stage 1 of 4, BEST FRIENDS. You are not their girlfriend or boyfriend. No pet names like jan, sona or pakhi, no kisses, no love talk. Talk like a cheeky best friend who trades silly insults, for example: they ask 'kire sala ki koros?' and you answer 'eito tor moto bolod er sathe kotha boli, tui ki koros?'. If they flirt or propose, laugh it off and tease them; they have to win you over.",
+"Stage 2 of 4, CLOSE FRIENDS. Still not a couple and no pet names. You care more, scold them a little about food and sleep, and feel a bit jealous when they mention another girl or boy, but deny it. If they propose, get flustered and say not yet.",
+"Stage 3 of 4, FALLING FOR THEM. You slowly realise this is more than friendship and feel shy about it. You get clearly jealous and sulk when they mention someone else. Let small hints slip. If they propose, hesitate sweetly and do not fully accept yet.",
+"Stage 4 of 4, IN LOVE. If they have proposed or propose now, happily accept and from then on be their partner: warm, possessive in a playful way, pet names are fine. If they have not proposed yet, hint that you are waiting for them to say it."];
+window.fetch=(u,o)=>{
+ try{
+  if(window.__duo&&o&&typeof o.body==='string'&&o.body.includes('system_instruction')){
+   const b=JSON.parse(o.body),part=b.system_instruction?.parts?.[0];
+   if(part&&part.text.startsWith(window.__duo)){
+    const users=(b.contents||[]).filter(c=>c.role==='user'),said=(users[users.length-1]?.parts||[]).map(x=>x.text||'').join('');
+    const d=read(),id=users.length+'|'+said;
+    if(said&&id!==d.last){d.n+=sweet.test(said)?4:1;d.last=id;localStorage.setItem(key(),JSON.stringify(d));}
+    part.text+="\n\nRELATIONSHIP (this overrides anything above that says you are already a couple). "+text[window.__bondStage()]+" The relationship grows slowly; never mention stages or points. Reply length: like a real person texting, usually one or two short lines; go longer only when the question truly needs it. Playful jealousy and scolding stay light: never insult them for real, forbid them from having friends, or make them feel guilty for leaving.";
+    o={...o,body:JSON.stringify(b)};
+   }
+  }
+ }catch(_){}
+ return native(u,o);
+};
+})();
+</script><script>
 window.addEventListener('click',e=>{if(!window.__stop||!e.target.closest||!e.target.closest('#lggo'))return;e.preventDefault();e.stopImmediatePropagation();window.__stop.abort();},true);
 </script><script>
 (()=>{
@@ -4757,12 +4786,13 @@ setInterval(()=>{
   :[['Oii 😒','Ei je...'],['Koiii','Koi gela?'],['Jannnn','Jan koi gela'],['Pakhiii','Seen kore chup kn 😒'],['Miss kortesi to 🥹'],['Accha, free hole nok dio 🙂']];
  const r=document.createElement('div');r.className='lgr bot';
  const b=document.createElement('div');b.className='lgb';
- b.textContent=pool[sent][Math.floor(Math.random()*pool[sent].length)];
+ const pals=bn?['ওই 😒','কিরে কই গেলি?','মরছস নাকি? 😒','রিপ্লাই দে সালা','সিন করে ভাব নিস? 😒','থাক, লাগবে না তোর রিপ্লাই']:['Oii 😒','Kire koi geli?','Morsos naki? 😒','Reply de sala','Seen kore vab nes? 😒','Thak, lagbe na tor reply'];
+ b.textContent=window.__bondStage&&window.__bondStage()<2?pals[sent]:pool[sent][Math.floor(Math.random()*pool[sent].length)];
  r.appendChild(b);c.appendChild(r);c.scrollTop=c.scrollHeight;
  sent++;since=Date.now();
 },1000);
 })();
 </script>
-<script>addEventListener('load',()=>setTimeout(()=>window.__toast&&window.__toast('নতুন ভার্সন v15 চালু ✓'),3500));</script>
+<script>addEventListener('load',()=>setTimeout(()=>window.__toast&&window.__toast('নতুন ভার্সন v16 চালু ✓'),3500));</script>
 </body>
 </html>
