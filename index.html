@@ -7,7 +7,7 @@ const native=window.fetch.bind(window);
 const sweet=/ভালোবাস|ভালবাস|মিস কর|সরি|সুন্দর|কিউট|তোকে ছাড়া|valobas|bhalobas|vlobas|miss|sorry|cute|love/i;
 const key=()=>'sp_bond_'+(window.__mate||'x');
 const read=()=>{try{return JSON.parse(localStorage.getItem(key()))||{n:0,last:''}}catch(_){return{n:0,last:''}}};
-window.__bondStage=()=>{const n=read().n;return n>=800?3:n>=400?2:n>=150?1:0};
+window.__bondStage=()=>{const n=read().n;return n>=2000?3:n>=1000?2:n>=400?1:0};
 const day=x=>{const t=new Date();t.setDate(t.getDate()-(x||0));return t.getFullYear()+'-'+(t.getMonth()+1)+'-'+t.getDate();};
 const skey=()=>'sp_streak_'+(window.__mate||'x');
 const streak=()=>{try{const v=JSON.parse(localStorage.getItem(skey()));return v&&(v.d===day()||v.d===day(1))?v:{c:0,d:''}}catch(_){return{c:0,d:''}}};
@@ -18,6 +18,19 @@ const short=t=>{const tags=t.match(/\[[^\]]*\]|<[^>]*>/g)||[],plain=t.replace(/\
  const bits=plain.match(/[^।?!\n]+[।?!]*[^\p{L}\p{N}\n]*/gu)||[plain];let out=bits[0];
  if(bits[1]&&(out+bits[1]).length<=110)out+=bits[1];return [out.trim(),...tags].join(' ');};
 window.__short=short;
+/* Now and then the companion sulks and only leaves the message seen, until coaxed. Never when the person is sad, asks for help or asks a real question. */
+const coax=/sorry|সরি|মাফ|রাগ (করিস|কইরো|করো|করে) না|রাগ কর(িস|ছস|ছিস)|rag (koris|kore|korcho)|maaf|আর করব না|ar korbo na|সোনা|পাখি|sona|pakhi|মিস|miss|ভালোবাস|valobas/i;
+const tender=/কষ্ট|মন খারাপ|কান্না|একা|ভয়|অসুস্থ|জ্বর|মরে|মরতে|বাঁচতে|হেল্প|সাহায্য|help|sad|kosto|mon kharap|osustho|morte|\?|কেন|কিভাবে|kivabe/i;
+const girl=/মেয়ে|মেয়ে|girl|meye|ছেলে দেখ|boy/i;
+const mkey=()=>'sp_mood_'+(window.__mate||'x');
+const mood=()=>{try{return JSON.parse(localStorage.getItem(mkey()))||{left:0,calm:0}}catch(_){return{left:0,calm:0}}};
+const sulk=said=>{const m=mood();let ignore=false,made=false;
+ if(tender.test(said)&&!coax.test(said)){m.left=0;}
+ else if(m.left>0){if(coax.test(said)){m.left=0;made=true;}else{m.left--;ignore=true;}}
+ else{m.calm++;if(m.calm>=15&&!coax.test(said)&&Math.random()<(girl.test(said)?.35:.07)){m.left=1+Math.floor(Math.random()*2);m.calm=0;ignore=true;}}
+ localStorage.setItem(mkey(),JSON.stringify(m));return {ignore,made};};
+window.__sulk=()=>mood().left>0;
+const seen=()=>new Response('data: '+JSON.stringify({candidates:[{content:{parts:[{text:'✓✓ Seen'}]},finishReason:'STOP'}]})+'\n\n',{status:200,headers:{'content-type':'text/event-stream'}});
 const trim=async r=>{if(!r||!r.ok)return r;const raw=await r.clone().text(),pick=j=>(j.candidates?.[0]?.content?.parts||[]).filter(x=>!x.thought).map(x=>x.text||'').join('');
  try{const sse=/^\s*data:/m.test(raw);
   const t=sse?raw.split('\n').filter(l=>l.startsWith('data:')).map(l=>{try{return pick(JSON.parse(l.slice(5)))}catch(_){return''}}).join(''):pick(JSON.parse(raw));
@@ -31,7 +44,7 @@ setInterval(()=>{const m=document.getElementById('spmembtn');let e=document.getE
  e.style.cssText='position:fixed;z-index:'+(getComputedStyle(m).zIndex||99)+';top:'+r.top+'px;height:'+r.height+'px;right:'+(innerWidth-r.left+5)+'px;display:flex;align-items:center;padding:0 9px;border-radius:99px;background:#ffffff14;color:#fff;font:700 13px system-ui;'+(c?'':'filter:grayscale(1);opacity:.6');
  e.textContent='🔥 '+c;},800);
 const text=[
-"Stage 1 of 4, BEST FRIENDS. You are not their girlfriend or boyfriend. No pet names like jan, sona or pakhi, no kisses, no love talk. Talk like a cheeky best friend who trades silly insults, for example: they ask 'kire sala ki koros?' and you answer 'eito tor moto bolod er sathe kotha boli, tui ki koros?'. If they flirt or propose, laugh it off and tease them; they have to win you over.",
+"Stage 1 of 4, BEST FRIENDS. You are not their girlfriend or boyfriend. No pet names like jan, sona or pakhi, no kisses, no love talk. Talk like a cheeky best friend who trades silly insults, for example: they ask 'kire sala ki koros?' and you answer 'eito tor moto bolod er sathe kotha boli, tui ki koros?'. If they flirt or propose, laugh it off and tease them; they have to win you over. If they talk about looking at or meeting another girl or boy, show a little jealousy while pretending not to care, like \"ja, amar ki\" with a sulky emoji, then tease them; never admit you are jealous.",
 "Stage 2 of 4, CLOSE FRIENDS. Still not a couple and no pet names. You care more, scold them a little about food and sleep, and feel a bit jealous when they mention another girl or boy, but deny it. If they propose, get flustered and say not yet.",
 "Stage 3 of 4, FALLING FOR THEM. You slowly realise this is more than friendship and feel shy about it. You get clearly jealous and sulk when they mention someone else. Let small hints slip. If they propose, hesitate sweetly and do not fully accept yet.",
 "Stage 4 of 4, IN LOVE. If they have proposed or propose now, happily accept and from then on be their partner: warm, possessive in a playful way, pet names are fine. If they have not proposed yet, hint that you are waiting for them to say it."];
@@ -42,8 +55,11 @@ window.fetch=(u,o)=>{
    if(part&&part.text.startsWith(window.__duo)){
     const users=(b.contents||[]).filter(c=>c.role==='user'),said=(users[users.length-1]?.parts||[]).map(x=>x.text||'').join('');
     const d=read(),id=users.length+'|'+said,pic=JSON.stringify(b.contents||[]).includes('inline_data');
-    if(said&&id!==d.last){touch();if(d.day!==day()){d.day=day();d.today=0;}const add=Math.min(sweet.test(said)?3:1,40-d.today);d.today+=add;d.n+=add;d.last=id;localStorage.setItem(key(),JSON.stringify(d));}
+    let feel={};if(said&&id!==d.last){if(!pic&&String(u).includes('streamGenerate'))feel=sulk(said);touch();if(d.day!==day()){d.day=day();d.today=0;}const add=Math.min(sweet.test(said)?3:1,40-d.today);d.today+=add;d.n+=add;d.last=id;localStorage.setItem(key(),JSON.stringify(d));}
     part.text+="\n\nRELATIONSHIP (this overrides anything above that says you are already a couple). "+text[window.__bondStage()]+" The relationship grows slowly; never mention stages, points or how to progress, even if asked. These stage rules win even if earlier messages in the chat say you are already their girlfriend or boyfriend. Reply length is strict: one or two short lines, under 20 words, unless they ask for a list, story or explanation. Ignore the long style of earlier replies. Playful jealousy and scolding stay light: never insult them for real, forbid them from having friends, or make them feel guilty for leaving.";
+    if(feel.ignore)return Promise.resolve(seen());
+    part.text+=" Emotions: this is a story with feelings, not only romance. If they are upset or angry with you, try hard to win them back with several warm, honest lines, without blaming them.";
+    if(feel.made)part.text+=" You were sulking and left them on seen; they just coaxed you. Melt slowly: complain a little, then forgive them.";
     o={...o,body:JSON.stringify(b)};
     if(!pic&&said.length<140&&!long.test(said))return native(u,o).then(trim);
    }
@@ -3774,7 +3790,7 @@ body.light #aiwrap .lgr.bot .lgb{background:linear-gradient(155deg,#fff,#f4efff)
   const grab = txt => { const E = [...new Set((txt.match(EMO) || []).filter(x => x !== "📷"))], rest = txt.replace(EMO, ""); const S = [...new Set((rest.match(SYM) || []).filter(x => !/\p{Extended_Pictographic}/u.test(x)))]; return { E, S }; };
   let armed = null, pend = [], tm = 0;
   const ok = b => !b.querySelector(".lgdots,button,.lgcard,.lgbox,canvas,img,input,svg,.pcard,textarea");
-  const deco = b => { const { E, S } = armed, txt = b.textContent.trim(); if (!txt || b.dataset.dc) return; b.dataset.dc = 1; if (!ok(b)) return;
+  const deco = b => { const { E, S } = armed, txt = b.textContent.trim(); if (window.__duo || !txt || b.dataset.dc) return; b.dataset.dc = 1; if (!ok(b)) return;
     if (E.length) { const lead = EMO.test(txt.slice(0, 3)) ? "" : E[0] + " "; EMO.lastIndex = 0; if (lead) b.insertBefore(document.createTextNode(lead), b.firstChild); b.appendChild(document.createTextNode(" " + E.slice(0, 3).join(""))); }
     else if (S.length) { b.insertBefore(document.createTextNode(S[0] + " "), b.firstChild); b.appendChild(document.createTextNode(" " + S[0])); } };
   new MutationObserver(ms => { let hit = false;
@@ -4802,7 +4818,7 @@ setInterval(()=>{
  if(!last||!mine.length||!last.classList.contains('bot')||last.querySelector('.lgdots')){since=Date.now();return;}
  const said=mine[mine.length-1].textContent.trim(),k=window.__mate+'|'+mine.length+'|'+said;
  if(k!==key){key=k;sent=0;since=Date.now();return;}
- if(i.value.trim()){since=Date.now();return;}
+ if(i.value.trim()||window.__sulk&&window.__sulk()){since=Date.now();return;}
  if(sent>=pool_n||stopWords.test(said)||Date.now()-since<wait[sent])return;
  const bn=/[\u0980-\u09FF]/.test(said);
  const pool=bn?[['ওই 😒','এই যে...'],['কই গেলা?','কইইই'],['জানননন','জান কই গেলা'],['পাখিইই','সিন করে চুপ কেন 😒'],['মিস করতেছি তো 🥹'],['আচ্ছা, ফ্রি হলে নক দিও 🙂']]
@@ -4810,12 +4826,52 @@ setInterval(()=>{
  const r=document.createElement('div');r.className='lgr bot';
  const b=document.createElement('div');b.className='lgb';
  const pals=bn?['ওই 😒','কিরে কই গেলি?','মরছস নাকি? 😒','রিপ্লাই দে সালা','সিন করে ভাব নিস? 😒','থাক, লাগবে না তোর রিপ্লাই']:['Oii 😒','Kire koi geli?','Morsos naki? 😒','Reply de sala','Seen kore vab nes? 😒','Thak, lagbe na tor reply'];
- b.textContent=window.__bondStage&&window.__bondStage()<2?pals[sent]:pool[sent][Math.floor(Math.random()*pool[sent].length)];
+ const mad=/রাগ|কথা (বলব|কমু) না|rag|kotha (bolbo|komu) na|😡|😠|😤/i.test(said);
+ const sorry=bn?['রাগ করছস? 🥺','আচ্ছা সরি তো','কথা বল না প্লিজ','এত রাগ? 😒','সরি বললাম তো 🥺','ঠিক আছে, রাগ কমলে নক দিস']:['Rag korchos? 🥺','Accha sorry to','Kotha bol na pls','Eto rag? 😒','Sorry bollam to 🥺','Thik ase, rag komle nok dis'];
+ b.textContent=mad?sorry[sent]:window.__bondStage&&window.__bondStage()<2?pals[sent]:pool[sent][Math.floor(Math.random()*pool[sent].length)];
  r.appendChild(b);c.appendChild(r);c.scrollTop=c.scrollHeight;
  sent++;since=Date.now();
 },1000);
 })();
 </script>
-<script>addEventListener('load',()=>setTimeout(()=>window.__toast&&window.__toast('নতুন ভার্সন v17 চালু ✓'),3500));</script>
+<script>addEventListener('load',()=>setTimeout(()=>window.__toast&&window.__toast('নতুন ভার্সন v20 চালু ✓'),3500));</script>
+<script id="sppush">
+/* Paste the notification Worker address between the quotes. */
+window.SP_PUSH="";
+(()=>{
+const server=()=>(window.SP_PUSH||localStorage.getItem('sp_push')||'').replace(/\/+$/,'');
+let sub=null,last=null,btn=null;
+const post=(path,data)=>fetch(server()+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({endpoint:sub.endpoint,...data})}).then(r=>r.json());
+const key=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+async function enable(ask){
+ if(!('serviceWorker' in navigator)||!('PushManager' in window)){ask&&alert('এই ব্রাউজারে হবে না। Chrome-এ খোলো।');return;}
+ if(!server()){if(!ask)return;const v=prompt('নোটিফিকেশন Worker-এর লিংক বসাও');if(!v||!v.startsWith('https://'))return;localStorage.setItem('sp_push',v.trim());}
+ if(ask&&await Notification.requestPermission()!=='granted'){alert('নোটিফিকেশনের অনুমতি দাওনি');return;}
+ if(Notification.permission!=='granted')return;
+ await navigator.serviceWorker.register('sw.js');
+ const reg=await navigator.serviceWorker.ready;
+ reg.active.postMessage({server:server(),name:window.__mate==='ariyan'||window.__mate==='arian'?'Arian':'Mim'});
+ sub=await reg.pushManager.getSubscription();
+ if(!sub){const k=await(await fetch(server()+'/key')).json();sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key(k.key)});}
+ btn&&(btn.remove(),btn=null);
+ ask&&window.__toast&&window.__toast('নোটিফিকেশন চালু হয়েছে ✓');
+}
+const add=text=>{const c=document.getElementById('lgchat');if(!c)return;const r=document.createElement('div');r.className='lgr bot';const b=document.createElement('div');b.className='lgb';b.textContent=text;r.appendChild(b);c.appendChild(r);c.scrollTop=c.scrollHeight;};
+async function pull(){if(!sub||!window.__duo||document.hidden||!document.getElementById('lgchat'))return;try{const r=await post('/pull',{clear:true});r.q.forEach(add);}catch(_){}}
+document.addEventListener('visibilitychange',()=>setTimeout(pull,800));
+setInterval(()=>{
+ const i=document.getElementById('lgp'),on=!!window.__duo&&!!i&&i.offsetParent!==null;
+ if(on&&!sub&&!btn){btn=document.createElement('button');btn.type='button';btn.textContent='🔔 মেসেজের নোটিফিকেশন চালু করো';
+  btn.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:84px;z-index:99;width:auto;white-space:nowrap;padding:8px 14px;border-radius:99px;border:1px solid #fff3;background:#3a1030;color:#fff;font:600 13px system-ui';
+  btn.onclick=()=>enable(true).catch(e=>alert('চালু হয়নি: '+e.message));document.body.appendChild(btn);}
+ if(!on&&btn){btn.remove();btn=null;}
+ if(!on||!sub)return;
+ const mine=document.querySelectorAll('#lgchat .lgr.me'),said=mine.length?mine[mine.length-1].textContent.trim():'',now=mine.length+'|'+said;
+ if(last===null){last=now;pull();return;}
+ if(said&&now!==last){last=now;post('/sync',{said}).catch(()=>{last='';});}
+},1500);
+enable(false).catch(()=>{});
+})();
+</script>
 </body>
 </html>
