@@ -7,7 +7,29 @@ const native=window.fetch.bind(window);
 const sweet=/ভালোবাস|ভালবাস|মিস কর|সরি|সুন্দর|কিউট|তোকে ছাড়া|valobas|bhalobas|vlobas|miss|sorry|cute|love/i;
 const key=()=>'sp_bond_'+(window.__mate||'x');
 const read=()=>{try{return JSON.parse(localStorage.getItem(key()))||{n:0,last:''}}catch(_){return{n:0,last:''}}};
-window.__bondStage=()=>{const n=read().n;return n>=120?3:n>=70?2:n>=30?1:0};
+window.__bondStage=()=>{const n=read().n;return n>=800?3:n>=400?2:n>=150?1:0};
+const day=x=>{const t=new Date();t.setDate(t.getDate()-(x||0));return t.getFullYear()+'-'+(t.getMonth()+1)+'-'+t.getDate();};
+const skey=()=>'sp_streak_'+(window.__mate||'x');
+const streak=()=>{try{const v=JSON.parse(localStorage.getItem(skey()));return v&&(v.d===day()||v.d===day(1))?v:{c:0,d:''}}catch(_){return{c:0,d:''}}};
+const touch=()=>{const v=streak();if(v.d!==day())localStorage.setItem(skey(),JSON.stringify({c:v.c+1,d:day()}));};
+const long=/লিস্ট|বিস্তারিত|গল্প|কিভাবে|বুঝিয়ে|আইডিয়া|list|story|details|kivabe|idea/i;
+/* keep at most two short sentences; tags in brackets are never cut */
+const short=t=>{const tags=t.match(/\[[^\]]*\]|<[^>]*>/g)||[],plain=t.replace(/\[[^\]]*\]|<[^>]*>/g,'').trim();
+ const bits=plain.match(/[^।?!\n]+[।?!]*[^\p{L}\p{N}\n]*/gu)||[plain];let out=bits[0];
+ if(bits[1]&&(out+bits[1]).length<=110)out+=bits[1];return [out.trim(),...tags].join(' ');};
+window.__short=short;
+const trim=async r=>{if(!r||!r.ok)return r;const raw=await r.clone().text(),pick=j=>(j.candidates?.[0]?.content?.parts||[]).filter(x=>!x.thought).map(x=>x.text||'').join('');
+ try{const sse=/^\s*data:/m.test(raw);
+  const t=sse?raw.split('\n').filter(l=>l.startsWith('data:')).map(l=>{try{return pick(JSON.parse(l.slice(5)))}catch(_){return''}}).join(''):pick(JSON.parse(raw));
+  if(!t)return r;const j=JSON.stringify({candidates:[{content:{parts:[{text:short(t)}]},finishReason:'STOP'}]});
+  return new Response(sse?'data: '+j+'\n\n':j,{status:200,headers:{'content-type':sse?'text/event-stream':'application/json'}});
+ }catch(_){return r;}};
+setInterval(()=>{const m=document.getElementById('spmembtn');let e=document.getElementById('spstreak');
+ if(!window.__duo||!m||m.offsetParent===null&&getComputedStyle(m).display==='none'){e&&e.remove();return;}
+ if(!e){e=document.createElement('div');e.id='spstreak';document.body.appendChild(e);}
+ const r=m.getBoundingClientRect(),c=streak().c;
+ e.style.cssText='position:fixed;z-index:'+(getComputedStyle(m).zIndex||99)+';top:'+r.top+'px;height:'+r.height+'px;right:'+(innerWidth-r.left+5)+'px;display:flex;align-items:center;padding:0 9px;border-radius:99px;background:#ffffff14;color:#fff;font:700 13px system-ui;'+(c?'':'filter:grayscale(1);opacity:.6');
+ e.textContent='🔥 '+c;},800);
 const text=[
 "Stage 1 of 4, BEST FRIENDS. You are not their girlfriend or boyfriend. No pet names like jan, sona or pakhi, no kisses, no love talk. Talk like a cheeky best friend who trades silly insults, for example: they ask 'kire sala ki koros?' and you answer 'eito tor moto bolod er sathe kotha boli, tui ki koros?'. If they flirt or propose, laugh it off and tease them; they have to win you over.",
 "Stage 2 of 4, CLOSE FRIENDS. Still not a couple and no pet names. You care more, scold them a little about food and sleep, and feel a bit jealous when they mention another girl or boy, but deny it. If they propose, get flustered and say not yet.",
@@ -19,10 +41,11 @@ window.fetch=(u,o)=>{
    const b=JSON.parse(o.body),part=b.system_instruction?.parts?.[0];
    if(part&&part.text.startsWith(window.__duo)){
     const users=(b.contents||[]).filter(c=>c.role==='user'),said=(users[users.length-1]?.parts||[]).map(x=>x.text||'').join('');
-    const d=read(),id=users.length+'|'+said;
-    if(said&&id!==d.last){d.n+=sweet.test(said)?4:1;d.last=id;localStorage.setItem(key(),JSON.stringify(d));}
-    part.text+="\n\nRELATIONSHIP (this overrides anything above that says you are already a couple). "+text[window.__bondStage()]+" The relationship grows slowly; never mention stages or points. Reply length: like a real person texting, usually one or two short lines; go longer only when the question truly needs it. Playful jealousy and scolding stay light: never insult them for real, forbid them from having friends, or make them feel guilty for leaving.";
+    const d=read(),id=users.length+'|'+said,pic=JSON.stringify(b.contents||[]).includes('inline_data');
+    if(said&&id!==d.last){touch();if(d.day!==day()){d.day=day();d.today=0;}const add=Math.min(sweet.test(said)?3:1,40-d.today);d.today+=add;d.n+=add;d.last=id;localStorage.setItem(key(),JSON.stringify(d));}
+    part.text+="\n\nRELATIONSHIP (this overrides anything above that says you are already a couple). "+text[window.__bondStage()]+" The relationship grows slowly; never mention stages, points or how to progress, even if asked. These stage rules win even if earlier messages in the chat say you are already their girlfriend or boyfriend. Reply length is strict: one or two short lines, under 20 words, unless they ask for a list, story or explanation. Ignore the long style of earlier replies. Playful jealousy and scolding stay light: never insult them for real, forbid them from having friends, or make them feel guilty for leaving.";
     o={...o,body:JSON.stringify(b)};
+    if(!pic&&said.length<140&&!long.test(said))return native(u,o).then(trim);
    }
   }
  }catch(_){}
@@ -4793,6 +4816,6 @@ setInterval(()=>{
 },1000);
 })();
 </script>
-<script>addEventListener('load',()=>setTimeout(()=>window.__toast&&window.__toast('নতুন ভার্সন v16 চালু ✓'),3500));</script>
+<script>addEventListener('load',()=>setTimeout(()=>window.__toast&&window.__toast('নতুন ভার্সন v17 চালু ✓'),3500));</script>
 </body>
 </html>
