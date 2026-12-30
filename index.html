@@ -3,8 +3,12 @@
 <head><script>
 /* tells the chat partner the current Bangladesh time */
 (()=>{const f=window.fetch.bind(window);window.fetch=(u,o)=>{try{if(window.__duo&&o&&typeof o.body==='string'){const b=JSON.parse(o.body);const n='\n\nRight now in Bangladesh it is '+new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Dhaka',weekday:'long',hour:'numeric',minute:'2-digit',hour12:true}).format(new Date())+'. Use this for morning, noon, night and similar; mention it only when it fits.';
+const sent=[...document.querySelectorAll('#lgchat .lgr.me .lgu[data-at]')].map(e=>+e.dataset.at),all=[...document.querySelectorAll('#lgchat .lgr.me')];
+const last=all[all.length-1]?.querySelector('.lgu')?.dataset.at,prev=sent.filter(t=>t!==+last&&t<Date.now()-3000).pop();
+const gap=prev?'\nTheir previous message was about '+Math.max(1,Math.round((Date.now()-prev)/60000))+' minutes ago. If the gap is long (hours), you may react to it naturally; otherwise do not mention it.':'';
+const style='\nLATEST STYLE RULES, these win over earlier style instructions: match their message: a short message gets a very short reply (about 3-10 words), a real or big question gets a fuller one, never more than 2 lines. Follow the topic they are on now; never repeat the same advice or line (like telling them to sleep again and again). Be nice underneath: playful teasing, a little care, and obhiman; you have a slightly quick temper. Never say মর or anything harshly rude. Use whatever emoji fits your mood, vary it, often none. Never be boring or pad a reply to keep the chat going; talk like a real young woman texting.';
 const has=t=>typeof t==='string'&&t.startsWith(window.__duo);let hit=false;const p=b.system_instruction?.parts?.[0];
-if(p&&has(p.text)){p.text+=n;hit=true;}else if(has(b.system)){b.system+=n;hit=true;}else if(b.messages?.[0]?.role==='system'&&has(b.messages[0].content)){b.messages[0].content+=n;hit=true;}
+if(p&&has(p.text)){p.text+=n+gap+style;hit=true;}else if(has(b.system)){b.system+=n;hit=true;}else if(b.messages?.[0]?.role==='system'&&has(b.messages[0].content)){b.messages[0].content+=n;hit=true;}
 if(hit)o={...o,body:JSON.stringify(b)};}}catch(_){}return f(u,o);};})();
 </script>
 <script id="spbond">
@@ -4922,6 +4926,14 @@ const rule="\n\nTEXTING STYLE: Text like a real Bangladeshi friend, not like an 
 window.fetch=(u,o)=>{try{if(window.__duo&&String(u).includes('generativelanguage')&&o&&typeof o.body==='string'){const b=JSON.parse(o.body),p=b.system_instruction?.parts?.[0];if(p){p.text+=rule;o={...o,body:JSON.stringify(b)};}}}catch(_){}return f(u,o);};
 setInterval(()=>{if(!window.__duo)return;let prev='';document.querySelectorAll('#lgchat .lgr').forEach(r=>{const b=r.querySelector('.lgb');if(!r.classList.contains('bot')||!b||b.querySelector('img,.lgdots')){prev='';return;}const t=b.textContent.trim();if(t&&t===prev&&!t.includes('Seen'))r.remove();else prev=t;});},800);
 })();
+</script>
+<style>html body #aiwrap #lgchat .lgr .lgu.lgu,html body #aiwrap #lgchat .lgr .lgb.lgb{position:relative}
+html body #aiwrap #lgchat .lgr .lgu.lgu[data-time]::before,html body #aiwrap #lgchat .lgr .lgb.lgb[data-time]::before{content:attr(data-time);position:absolute;right:42px;bottom:7px;font:11px system-ui;color:#ffffff99;white-space:nowrap;display:block!important;width:auto!important;height:auto!important;background:none!important;top:auto!important;left:auto!important}
+html body #aiwrap #lgchat .lgr .lgu.lgu[data-time],html body #aiwrap #lgchat .lgr .lgb.lgb[data-time]{min-width:105px}</style>
+<script>
+/* send time beside the ticks; only new messages get one */
+(()=>{const stamp=()=>document.querySelectorAll('#lgchat .lgr:not([data-tick="2"])').forEach(r=>{const b=r.querySelector('.lgu,.lgb');if(!b||b.dataset.at||b.querySelector('.lgdots'))return;b.dataset.at=Date.now();b.dataset.time=new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});});
+new MutationObserver(stamp).observe(document.body,{childList:true,subtree:true});})();
 </script>
 </body>
 </html>
