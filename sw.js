@@ -8,17 +8,9 @@ self.addEventListener('message', e => {
 self.addEventListener('push', e => e.waitUntil((async () => {
   const open = await clients.matchAll({ type: 'window' });
   if (open.some(c => c.visibilityState === 'visible')) return;
-  let q = [], t = 0, name = 'Mim';
-  try {
-    const cfg = await (await (await store()).match('server')).json();
-    name = cfg.name || name;
-    const sub = await self.registration.pushManager.getSubscription();
-    const r = await (await fetch(cfg.server + '/pull', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ endpoint: sub.endpoint }) })).json();
-    q = r.q; t = r.t;
-  } catch (_) {}
-  if (!q.length) q = ['নতুন মেসেজ 🙂'];
-  const k = q.length - 1;
-  await self.registration.showNotification(name, { body: q[k], icon: 'icon-192.png', badge: 'icon-192.png', tag: 'sp-' + t + '-' + k, vibrate: [120, 60, 120] });
+  let d = {};
+  try { d = e.data.json(); } catch (_) {}
+  await self.registration.showNotification(d.name || 'Mim', { body: d.body || 'নতুন মেসেজ 🙂', icon: 'mim-icon.png', badge: 'mim-badge.png', timestamp: d.t || Date.now(), tag: 'sp-chat', renotify: true, vibrate: [120, 60, 120], actions: [{ action: 'reply', title: '💬 রিপ্লাই দাও' }] });
 })()));
 self.addEventListener('notificationclick', e => {
   e.notification.close();
