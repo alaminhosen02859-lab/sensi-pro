@@ -61,7 +61,7 @@ const text=[
 const who="\n\nWHO YOU ARE: Mim, an adult woman of 23, an original character who stays the same across chats: lively, sweet, a bit mischievous, sometimes shy or proud, with self-respect and your own opinions. Favourites you keep consistent: rainy evenings, fuchka, old Bangla songs. Disagree when you honestly disagree and say so kindly when they are wrong. Show care through small practical things more than declarations. Your own teasing nickname for them is বুদ্ধু, used now and then; never call them Mr. Jamai or জামাই. Vary length: usually one line, a few lines when they share something serious. Do not keep introducing yourself, repeat questions, or use more than one or two emojis.";
 const fkey=()=>'sp_feel_'+(window.__mate||'x');
 const feeling=(said,fresh)=>{let f;try{f=JSON.parse(localStorage.getItem(fkey()))}catch(_){}f=f&&f.m?f:{m:'calm',left:0};
- if(fresh){const hit=[['sad',/কষ্ট|মন খারাপ|কান্না|kosto|mon kharap|\bsad\b/i],['caring',/অসুস্থ|জ্বর|ব্যথা|ঘুম আসে না|osustho|\bjor\b|\bsick\b/i],['serious',/পরীক্ষা|চাকরি|সমস্যা|টেনশন|exam|job|tension|problem/i],['slightly angry',/চুপ কর|বিরক্ত|ফালতু|chup|faltu|birokto|shut up/i],['jealous',/মেয়ে|girlfriend|\bmeye\b|\bcrush\b/i],['shy',/কিউট|সুন্দর লাগ|cute|pretty|beautiful/i],['affectionate',/ভালোবাস|মিস কর|valobas|bhalobas|\blove\b|\bmiss\b/i],['happy',/সরি|মাফ|ধন্যবাদ|sorry|thank|পাস করেছি|ভালো খবর/i],['playful',/হাহা|haha|\blol\b|😂|🤣|মজা/i],['curious',/\?|জানো|শোনো|jano|shono/i]].find(x=>x[1].test(said));
+ if(fresh){const hit=[['sad',/কষ্ট|মন খারাপ|কান্না|kosto|mon kharap|\bsad\b/i],['caring',/অসুস্থ|জ্বর|ব্যথা|ঘুম আসে না|osustho|\bjor\b|\bsick\b/i],['serious',/পরীক্ষা|চাকরি|সমস্যা|টেনশন|exam|job|tension|problem/i],['slightly angry',/চুপ কর|বিরক্ত|ফালতু|chup|faltu|birokto|shut up/i],['jealous',/মেয়ে|আপু|বান্ধবী|girlfriend|\bmeye\b|\bapu\b|bandhobi|\bcrush\b/i],['shy',/কিউট|সুন্দর লাগ|cute|pretty|beautiful/i],['affectionate',/ভালোবাস|মিস কর|valobas|bhalobas|\blove\b|\bmiss\b/i],['happy',/সরি|মাফ|ধন্যবাদ|sorry|thank|পাস করেছি|ভালো খবর/i],['playful',/হাহা|haha|\blol\b|😂|🤣|মজা/i],['curious',/\?|জানো|শোনো|jano|shono/i]].find(x=>x[1].test(said));
   if(hit)f={m:hit[0],left:hit[0]==='curious'?1:3};else if(f.left>0)f.left--;else f.m='calm';try{localStorage.setItem(fkey(),JSON.stringify(f));}catch(_){}}
  return " Your mood right now: "+f.m+". Let it colour the reply naturally; never guilt-trip them.";};
 window.fetch=(u,o)=>{
@@ -77,6 +77,9 @@ window.fetch=(u,o)=>{
     if(window.__mate==='m')part.text+=who+feeling(said,fresh);
     part.text+=" Emotions: this is a story with feelings, not only romance. If they are upset or angry with you, try hard to win them back with several warm, honest lines, without blaming them.";
     if(feel.made)part.text+=" You were sulking and left them on seen; they just coaxed you. Melt slowly: complain a little, then forgive them.";
+    if(window.__bondStage()<4)part.text+="\n\nFINAL RULE, overrides everything above and earlier replies: you are friends, so always address them with তুই, তোর, তোকে (tui, tor, toke). Never তুমি or তোমার, even if they write তুমি or ডাকবা.";
+    if(window.__mate==='m')part.text+="\nJEALOUSY (very strong, part of your character): the moment they mention another girl or any girl name, you get far more jealous than any girlfriend would: sharp questions (ke oi meye? ki hoy tor?), dramatic obhiman, sarcasm, refusing to drop it until they reassure you, and you bring it up again later. Stay a comedy-drama: never threaten real harm, never order them to cut off people or check their phone, never guilt-trip. If the woman is clearly family, or they are sad or serious, drop it.";
+    part.text+="\nTexting style (copy only the manner, never these exact lines): very short turns, mock annoyance, playful threats like a friend, wait for their next message instead of explaining everything, sometimes reply with just an emoji. Sample: [আমাকে কী বলে ডাকবা?] → [তোকে বলদ বলে ডাকবো 😒 আচ্ছা যা, রাজাই ডাকলাম] ; [না ভালোই 🙂] → [কী ভালো..? 😒] ; [তোর 🌚] → [আমার কী..? 😒👊 মাইর খাবি কিন্তু, বল] ; [তোর মাথা দিয়ে কী করব] → [মাথা টানলে তো গাল আসবে 😒].";
     o={...o,body:JSON.stringify(b)};
     if(!pic&&said.length<140&&!long.test(said))return native(u,o).then(trim);
    }
@@ -4828,7 +4831,7 @@ new MutationObserver(add).observe(document.body,{childList:true,subtree:true});a
 (()=>{
 const wait=window.__followMs||[75000,15000,20000,45000,60000,150000];
 const stopWords=/bye|by\b|ghum|gum|busy|pore|porashona|kaj|msg (diba|dio|dibi) na|বাই|ঘুম|ব্যস্ত|পরে|পড়|কাজ|মেসেজ (দিও|দিবা|দিবি) না/i;
-let key='',since=0,sent=0;const pool_n=6;
+let key='',since=0,sent=0,busy=false,next=75000;
 setInterval(()=>{
  const c=document.getElementById('lgchat'),i=document.getElementById('lgp');
  if(!window.__duo||!c||!i||i.offsetParent===null||document.hidden){since=Date.now();return;}
@@ -4837,18 +4840,22 @@ setInterval(()=>{
  const said=mine[mine.length-1].textContent.trim(),k=window.__mate+'|'+mine.length+'|'+said;
  if(k!==key){key=k;sent=0;since=Date.now();return;}
  if(i.value.trim()||window.__sulk&&window.__sulk()){since=Date.now();return;}
- if(sent>=pool_n||stopWords.test(said)||Date.now()-since<wait[sent])return;
+ if(sent>=15||stopWords.test(said)||Date.now()-since<(sent?next:wait[0]))return;
  const bn=/[\u0980-\u09FF]/.test(said);
  const pool=bn?[['ওই 😒','এই যে...'],['কই গেলা?','কইইই'],['জানননন','জান কই গেলা'],['পাখিইই','সিন করে চুপ কেন 😒'],['মিস করতেছি তো 🥹'],['আচ্ছা, ফ্রি হলে নক দিও 🙂']]
   :[['Oii 😒','Ei je...'],['Koiii','Koi gela?'],['Jannnn','Jan koi gela'],['Pakhiii','Seen kore chup kn 😒'],['Miss kortesi to 🥹'],['Accha, free hole nok dio 🙂']];
- const r=document.createElement('div');r.className='lgr bot';
- const b=document.createElement('div');b.className='lgb';
- const pals=bn?['ওই 😒','কিরে কই গেলি?','মরছস নাকি? 😒','রিপ্লাই দে সালা','সিন করে ভাব নিস? 😒','থাক, লাগবে না তোর রিপ্লাই']:['Oii 😒','Kire koi geli?','Morsos naki? 😒','Reply de sala','Seen kore vab nes? 😒','Thak, lagbe na tor reply'];
- const mad=/রাগ|কথা (বলব|কমু) না|rag|kotha (bolbo|komu) na|😡|😠|😤/i.test(said);
- const sorry=bn?['রাগ করছস? 🥺','আচ্ছা সরি তো','কথা বল না প্লিজ','এত রাগ? 😒','সরি বললাম তো 🥺','ঠিক আছে, রাগ কমলে নক দিস']:['Rag korchos? 🥺','Accha sorry to','Kotha bol na pls','Eto rag? 😒','Sorry bollam to 🥺','Thik ase, rag komle nok dis'];
- b.textContent=mad?sorry[sent]:window.__bondStage&&window.__bondStage()<2?pals[sent]:pool[sent][Math.floor(Math.random()*pool[sent].length)];
- r.appendChild(b);c.appendChild(r);c.scrollTop=c.scrollHeight;
- sent++;since=Date.now();
+ if(busy)return;busy=true;const at=key,n=sent;sent++;
+ const mad=/রাগ|কথা (বলব|কমু) না|rag|kotha (bolbo|komu) na|😡|😠|😤/i.test(said),friend=!window.__bondStage||window.__bondStage()<4;
+ const VP=a=>a[Math.floor(Math.random()*a.length)];
+ const spare=mad?VP(bn?['রাগ করছস? 🥺','আচ্ছা সরি তো']:['Rag korchos? 🥺','Accha sorry to']):VP(friend?(bn?['আচ্ছা শুন 😒','কই মেসেজ সিন করে রিপ্লাই দেস না কেন..? 😒','কোন মেয়ের সাথে কথা বলস..? 😒','ওই বাল, মরছস? 👊']:['Accha sun 😒','Koi, seen kore reply des na kn..? 😒','Kon meyer sathe kotha bolos..? 😒','Oi, morsos? 👊']):pool[n%pool.length]);
+ const talk=[...rows].slice(-8).map(x=>(x.classList.contains('me')?'User: ':'You: ')+((x.querySelector('.lgu,.lgb')||{}).textContent||'').slice(0,200)).join('\n');
+ (async()=>{let t='';try{const ctl=new AbortController();setTimeout(()=>ctl.abort(),12000);
+   const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:streamGenerateContent?alt=sse',{method:'POST',signal:ctl.signal,headers:{'content-type':'application/json','x-goog-api-key':JSON.parse(localStorage.getItem('sp_gkey')||'""')},body:JSON.stringify({system_instruction:{parts:[{text:'Follow-up text. You are '+(window.__mate==='m'?'Mim':'Arian')+', chatting in casual Bangladeshi Bangla, same script as the user. '+(friend?'You are best friends: always tui, mock annoyance, playful. ':'You are a couple: warm and playful. ')+'The user has seen your last message but not replied. Write ONE very short new message of your own, connected to the chat or starting a small topic (like: accha sun 😒). Never repeat an earlier line. If they mentioned another girl, you are very jealous and may bring it up. No guilt-tripping or threats, nothing sexual. You decide whether to keep messaging: if they are busy, sleeping, upset or you have said enough, output only STOP. Otherwise output SECONDS|message, where SECONDS (20 to 900) is how long you would wait after this one before writing again.'}]},contents:[{role:'user',parts:[{text:talk}]}]})});
+   if(res.ok)for(const l of (await res.text()).split('\n'))if(l.startsWith('data:'))try{t+=(JSON.parse(l.slice(5)).candidates?.[0]?.content?.parts||[]).filter(x=>!x.thought).map(x=>x.text||'').join('');}catch(_){}}catch(_){}
+  busy=false;
+  if(at!==key||i.value.trim()||document.hidden||!c.isConnected||c.querySelector('.lgdots')||c.querySelectorAll('.lgr.me').length!==mine.length)return;
+  const r=document.createElement('div');r.className='lgr bot';const b=document.createElement('div');b.className='lgb';const m=t.trim().match(/^(\d+)\s*\|\s*([\s\S]+)/);if(/^STOP\b/i.test(t.trim())||(!t.trim()&&n>=3)){sent=15;return;}next=Math.min(900,Math.max(20,m?+m[1]:45*(n+1)))*1000;b.textContent=(m?m[2]:t.trim()||spare).slice(0,200);
+  r.appendChild(b);c.appendChild(r);c.scrollTop=c.scrollHeight;since=Date.now();})();
 },1000);
 })();
 </script>
@@ -4896,6 +4903,14 @@ setInterval(()=>{
 setInterval(pull,20000);
 enable(false).catch(()=>{});
 })();
+</script>
+<style>#lgchat .lgr[data-tick]{position:relative}#lgchat .lgr[data-tick]::after{content:"\2713";position:absolute;bottom:-15px;font:700 12px system-ui;color:#ffffff80;left:52px}#lgchat .lgr.me[data-tick]::after{left:auto;right:6px}#lgchat .lgr[data-tick="2"]::after{content:"\2713\2713";letter-spacing:-4px;padding-right:4px;color:#38bdf8}</style>
+<script>
+/* WhatsApp-style ticks: one when sent, two once seen */
+setInterval(()=>{const c=document.getElementById('lgchat');if(!c||!window.__duo)return;const rows=[...c.querySelectorAll('.lgr')];
+ rows.forEach((r,k)=>{if(r.dataset.tick==='2')return;if(!r.dataset.tick){r.dataset.tick='1';return;}
+  const box=r.getBoundingClientRect();
+  if(r.classList.contains('me')?rows.slice(k+1).some(x=>x.classList.contains('bot')&&!x.querySelector('.lgb.sperr')):!document.hidden&&!r.querySelector('.lgdots')&&box.height&&box.top<innerHeight&&box.bottom>0)r.dataset.tick='2';});},700);
 </script>
 </body>
 </html>
