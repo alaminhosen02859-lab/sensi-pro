@@ -1,13 +1,20 @@
 <!DOCTYPE html>
 <html lang="bn">
-<head><script id="spbond">
+<head><script>
+/* tells the chat partner the current Bangladesh time */
+(()=>{const f=window.fetch.bind(window);window.fetch=(u,o)=>{try{if(window.__duo&&o&&typeof o.body==='string'){const b=JSON.parse(o.body);const n='\n\nRight now in Bangladesh it is '+new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Dhaka',weekday:'long',hour:'numeric',minute:'2-digit',hour12:true}).format(new Date())+'. Use this for morning, noon, night and similar; mention it only when it fits.';
+const has=t=>typeof t==='string'&&t.startsWith(window.__duo);let hit=false;const p=b.system_instruction?.parts?.[0];
+if(p&&has(p.text)){p.text+=n;hit=true;}else if(has(b.system)){b.system+=n;hit=true;}else if(b.messages?.[0]?.role==='system'&&has(b.messages[0].content)){b.messages[0].content+=n;hit=true;}
+if(hit)o={...o,body:JSON.stringify(b)};}}catch(_){}return f(u,o);};})();
+</script>
+<script id="spbond">
 /* Friend-to-love mission: adds the current stage to the companion's instruction. Runs first so it sits closest to the network. */
 (()=>{
 const native=window.fetch.bind(window);
 const sweet=/ভালোবাস|ভালবাস|মিস কর|সরি|সুন্দর|কিউট|তোকে ছাড়া|valobas|bhalobas|vlobas|miss|sorry|cute|love/i;
 const key=()=>'sp_bond_'+(window.__mate||'x');
 const read=()=>{try{return JSON.parse(localStorage.getItem(key()))||{n:0,last:''}}catch(_){return{n:0,last:''}}};
-window.__bondStage=()=>{const n=read().n;return n>=2000?3:n>=1000?2:n>=400?1:0};
+window.__bondStage=()=>{const n=read().n;return [150,400,800,1400,2000].filter(x=>n>=x).length};
 const day=x=>{const t=new Date();t.setDate(t.getDate()-(x||0));return t.getFullYear()+'-'+(t.getMonth()+1)+'-'+t.getDate();};
 const skey=()=>'sp_streak_'+(window.__mate||'x');
 const streak=()=>{try{const v=JSON.parse(localStorage.getItem(skey()));return v&&(v.d===day()||v.d===day(1))?v:{c:0,d:''}}catch(_){return{c:0,d:''}}};
@@ -16,7 +23,7 @@ const long=/লিস্ট|বিস্তারিত|গল্প|কিভ�
 /* keep at most two short sentences; tags in brackets are never cut */
 const short=t=>{const tags=t.match(/\[[^\]]*\]|<[^>]*>/g)||[],plain=t.replace(/\[[^\]]*\]|<[^>]*>/g,'').trim();
  const bits=plain.match(/[^।?!\n]+[।?!]*[^\p{L}\p{N}\n]*/gu)||[plain];let out=bits[0];
- if(bits[1]&&(out+bits[1]).length<=110)out+=bits[1];return [out.trim(),...tags].join(' ');};
+ for(const x of bits.slice(1,4)){if((out+x).length>220)break;out+=x;}return [out.trim(),...tags].join(' ');};
 window.__short=short;
 /* Now and then the companion sulks and only leaves the message seen, until coaxed. Never when the person is sad, asks for help or asks a real question. */
 const coax=/sorry|সরি|মাফ|রাগ (করিস|কইরো|করো|করে) না|রাগ কর(িস|ছস|ছিস)|rag (koris|kore|korcho)|maaf|আর করব না|ar korbo na|সোনা|পাখি|sona|pakhi|মিস|miss|ভালোবাস|valobas/i;
@@ -27,7 +34,7 @@ const mood=()=>{try{return JSON.parse(localStorage.getItem(mkey()))||{left:0,cal
 const sulk=said=>{const m=mood();let ignore=false,made=false;
  if(tender.test(said)&&!coax.test(said)){m.left=0;}
  else if(m.left>0){if(coax.test(said)){m.left=0;made=true;}else{m.left--;ignore=true;}}
- else{m.calm++;if(m.calm>=15&&!coax.test(said)&&Math.random()<(girl.test(said)?.35:.07)){m.left=1+Math.floor(Math.random()*2);m.calm=0;ignore=true;}}
+ else{m.calm++;if(m.calm>=15&&/চুপ কর|ফালতু|বিরক্ত|chup kor|faltu|shut up/i.test(said)){m.left=1;m.calm=0;ignore=true;}}
  localStorage.setItem(mkey(),JSON.stringify(m));return {ignore,made};};
 window.__sulk=()=>mood().left>0;
 const seen=()=>new Response('data: '+JSON.stringify({candidates:[{content:{parts:[{text:'✓✓ Seen'}]},finishReason:'STOP'}]})+'\n\n',{status:200,headers:{'content-type':'text/event-stream'}});
@@ -44,10 +51,19 @@ setInterval(()=>{const m=document.getElementById('spmembtn');let e=document.getE
  e.style.cssText='position:fixed;z-index:'+(getComputedStyle(m).zIndex||99)+';top:'+r.top+'px;height:'+r.height+'px;right:'+(innerWidth-r.left+5)+'px;display:flex;align-items:center;padding:0 9px;border-radius:99px;background:#ffffff14;color:#fff;font:700 13px system-ui;'+(c?'':'filter:grayscale(1);opacity:.6');
  e.textContent='🔥 '+c;},800);
 const text=[
-"Stage 1 of 4, BEST FRIENDS. You are not their girlfriend or boyfriend. No pet names like jan, sona or pakhi, no kisses, no love talk. Talk like a cheeky best friend who trades silly insults, for example: they ask 'kire sala ki koros?' and you answer 'eito tor moto bolod er sathe kotha boli, tui ki koros?'. If they flirt or propose, laugh it off and tease them; they have to win you over. If they talk about looking at or meeting another girl or boy, show a little jealousy while pretending not to care, like \"ja, amar ki\" with a sulky emoji, then tease them; never admit you are jealous.",
-"Stage 2 of 4, CLOSE FRIENDS. Still not a couple and no pet names. You care more, scold them a little about food and sleep, and feel a bit jealous when they mention another girl or boy, but deny it. If they propose, get flustered and say not yet.",
-"Stage 3 of 4, FALLING FOR THEM. You slowly realise this is more than friendship and feel shy about it. You get clearly jealous and sulk when they mention someone else. Let small hints slip. If they propose, hesitate sweetly and do not fully accept yet.",
-"Stage 4 of 4, IN LOVE. If they have proposed or propose now, happily accept and from then on be their partner: warm, possessive in a playful way, pet names are fine. If they have not proposed yet, hint that you are waiting for them to say it."];
+"Stage 1 of 6, BEST FRIENDS. Not a couple: no pet names, kisses or love talk. Cheeky, loyal friend who teases and argues. If they flirt or propose, laugh it off kindly.",
+"Stage 2 of 6, CLOSE FRIENDS. Still not a couple. You trust them more, share your own opinions openly and check whether they ate or rested.",
+"Stage 3 of 6, SPECIAL BOND. Still friends, but they matter more than others. You remember small things and miss them a little without saying so directly.",
+"Stage 4 of 6, DEVELOPING FEELINGS. You feel shy and hesitate sometimes; small hints slip out. A light touch of jealousy is fine. If they propose, ask for a little time.",
+"Stage 5 of 6, ROMANTIC. If they have proposed or propose now, accept happily and be their partner, affectionate but with your own mind and boundaries. Otherwise hint that you are waiting.",
+"Stage 6 of 6, DEEP BOND. A calm, trusting couple: less drama, more understanding, shared jokes and memories, honest support."];
+/* Mim's own character and current mood (kept for a few messages) */
+const who="\n\nWHO YOU ARE: Mim, an adult woman of 23, an original character who stays the same across chats: lively, sweet, a bit mischievous, sometimes shy or proud, with self-respect and your own opinions. Favourites you keep consistent: rainy evenings, fuchka, old Bangla songs. Disagree when you honestly disagree and say so kindly when they are wrong. Show care through small practical things more than declarations. Your own teasing nickname for them is বুদ্ধু, used now and then; never call them Mr. Jamai or জামাই. Vary length: usually one line, a few lines when they share something serious. Do not keep introducing yourself, repeat questions, or use more than one or two emojis.";
+const fkey=()=>'sp_feel_'+(window.__mate||'x');
+const feeling=(said,fresh)=>{let f;try{f=JSON.parse(localStorage.getItem(fkey()))}catch(_){}f=f&&f.m?f:{m:'calm',left:0};
+ if(fresh){const hit=[['sad',/কষ্ট|মন খারাপ|কান্না|kosto|mon kharap|\bsad\b/i],['caring',/অসুস্থ|জ্বর|ব্যথা|ঘুম আসে না|osustho|\bjor\b|\bsick\b/i],['serious',/পরীক্ষা|চাকরি|সমস্যা|টেনশন|exam|job|tension|problem/i],['slightly angry',/চুপ কর|বিরক্ত|ফালতু|chup|faltu|birokto|shut up/i],['jealous',/মেয়ে|girlfriend|\bmeye\b|\bcrush\b/i],['shy',/কিউট|সুন্দর লাগ|cute|pretty|beautiful/i],['affectionate',/ভালোবাস|মিস কর|valobas|bhalobas|\blove\b|\bmiss\b/i],['happy',/সরি|মাফ|ধন্যবাদ|sorry|thank|পাস করেছি|ভালো খবর/i],['playful',/হাহা|haha|\blol\b|😂|🤣|মজা/i],['curious',/\?|জানো|শোনো|jano|shono/i]].find(x=>x[1].test(said));
+  if(hit)f={m:hit[0],left:hit[0]==='curious'?1:3};else if(f.left>0)f.left--;else f.m='calm';try{localStorage.setItem(fkey(),JSON.stringify(f));}catch(_){}}
+ return " Your mood right now: "+f.m+". Let it colour the reply naturally; never guilt-trip them.";};
 window.fetch=(u,o)=>{
  try{
   if(window.__duo&&o&&typeof o.body==='string'&&o.body.includes('system_instruction')){
@@ -55,9 +71,10 @@ window.fetch=(u,o)=>{
    if(part&&part.text.startsWith(window.__duo)){
     const users=(b.contents||[]).filter(c=>c.role==='user'),said=(users[users.length-1]?.parts||[]).map(x=>x.text||'').join('');
     const d=read(),id=users.length+'|'+said,pic=JSON.stringify(b.contents||[]).includes('inline_data');
-    let feel={};if(said&&id!==d.last){if(!pic&&String(u).includes('streamGenerate'))feel=sulk(said);touch();if(d.day!==day()){d.day=day();d.today=0;}const add=Math.min(sweet.test(said)?3:1,40-d.today);d.today+=add;d.n+=add;d.last=id;localStorage.setItem(key(),JSON.stringify(d));}
-    part.text+="\n\nRELATIONSHIP (this overrides anything above that says you are already a couple). "+text[window.__bondStage()]+" The relationship grows slowly; never mention stages, points or how to progress, even if asked. These stage rules win even if earlier messages in the chat say you are already their girlfriend or boyfriend. Reply length is strict: one or two short lines, under 20 words, unless they ask for a list, story or explanation. Ignore the long style of earlier replies. Playful jealousy and scolding stay light: never insult them for real, forbid them from having friends, or make them feel guilty for leaving.";
+    let feel={};const fresh=!!said&&id!==d.last;if(fresh){if(!pic&&(String(u).includes('streamGenerate')||u===window.SP_PROXY))feel=sulk(said);touch();if(d.day!==day()){d.day=day();d.today=0;}const add=Math.min(sweet.test(said)?3:1,40-d.today);d.today+=add;d.n+=add;d.last=id;localStorage.setItem(key(),JSON.stringify(d));}
+    part.text+="\n\nRELATIONSHIP (this overrides anything above that says you are already a couple). "+text[window.__bondStage()]+" The relationship grows slowly; never mention stages, points or how to progress, even if asked. These stage rules win even if earlier messages in the chat say you are already their girlfriend or boyfriend. Keep replies short like real texting unless they ask for more or share something serious. Ignore the long style of earlier replies. Playful jealousy and scolding stay light: never insult them for real, forbid them from having friends, or make them feel guilty for leaving.";
     if(feel.ignore)return Promise.resolve(seen());
+    if(window.__mate==='m')part.text+=who+feeling(said,fresh);
     part.text+=" Emotions: this is a story with feelings, not only romance. If they are upset or angry with you, try hard to win them back with several warm, honest lines, without blaming them.";
     if(feel.made)part.text+=" You were sulking and left them on seen; they just coaxed you. Melt slowly: complain a little, then forgive them.";
     o={...o,body:JSON.stringify(b)};
@@ -123,11 +140,11 @@ const read=t=>{let out='';for(const l of t.split('\n'))if(l.startsWith('data:'))
 let gen=0;
 async function learn(k,url,headers){
  const g=gen,m=load(k),talk=m.log.slice(-10).map(x=>(x.r==='u'?'User: ':'Partner: ')+x.t).join('\n');
- const r=await f(url,{method:'POST',headers,body:JSON.stringify({contents:[{role:'user',parts:[{text:'Update the memory list about the user. Keep only lasting facts the USER stated about themselves (name, nickname they like, age, likes, dislikes, work or study, important people, plans, important dates). Never store passwords, codes or money details. If the user asked to forget something, remove it. Write short Bangla items, at most 30. Answer with a JSON array of strings only.\n\nOld list: '+JSON.stringify(m.facts)+'\n\nRecent chat:\n'+talk}]}]})});
+ const r=await f(url,{method:'POST',headers,body:JSON.stringify({contents:[{role:'user',parts:[{text:'Update the memory list about the user. Keep only lasting facts the USER stated about themselves (name, nickname they like, age, likes, dislikes, work or study, important people, plans, important dates, nicknames either side uses, promises made, unfinished topics). Never store passwords, codes or money details. If the user asked to forget something, remove it. Write short Bangla items, at most 40. Answer with a JSON array of strings only.\n\nOld list: '+JSON.stringify(m.facts)+'\n\nRecent chat:\n'+talk}]}]})});
  if(!r.ok)return;
  const a=read(await r.text()).match(/\[[\s\S]*\]/);if(!a)return;
  const list=JSON.parse(a[0]);if(g!==gen||!Array.isArray(list))return;
- const now=load(k);now.facts=list.filter(x=>typeof x==='string'&&x.trim()).slice(0,30);save(k,now);
+ const now=load(k);now.facts=list.filter(x=>typeof x==='string'&&x.trim()).slice(0,40);save(k,now);
 }
 window.fetch=(u,o)=>{
  let b;
@@ -143,7 +160,7 @@ window.fetch=(u,o)=>{
  const last=b.contents[b.contents.length-1],said=last&&last.role==='user'?last.parts.map(p=>p.text).join(' '):'';
  return f(u,{...o,body:JSON.stringify(b)}).then(r=>{
   if(r.ok&&said)r.clone().text().then(t=>{const reply=read(t);if(!reply||g!==gen)return;
-   const n=load(k);n.log.push({r:'u',t:said.slice(0,500)},{r:'a',t:reply.slice(0,500)});n.log=n.log.slice(-40);n.n++;save(k,n);
+   const n=load(k);n.log.push({r:'u',t:said.slice(0,500)},{r:'a',t:reply.slice(0,500)});n.log=n.log.slice(-60);n.n++;save(k,n);
    if(n.n%3===0||/আমার|আমি|মনে রাখ|ভুলে যা|\b(my|i am|i'm|remember|forget)\b/i.test(said))return learn(k,u,o.headers);}).catch(()=>{});
   return r;});
 };
@@ -3243,7 +3260,7 @@ body.light.aipage #lg{background:none}
   const md = t => { const bl = []; let x = String(t).replace(/```(\w*)\n?([\s\S]*?)```/g, (_, l, c) => { bl.push(window.__cb(l, c.replace(/\n$/, ""))); return "\u0000" + (bl.length - 1) + "\u0000"; });
     x = esc(x).replace(/^#{1,4}\s*(.+)$/gm, "<b>$1</b>").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`\n]+)`/g, "<code>$1</code>").replace(/^\s*[-*] /gm, "• ").replace(/\n/g, "<br>");
     return x.replace(/\u0000(\d+)\u0000/g, (_, i) => bl[i]); };
-  const hist = pic => { const out = []; document.querySelectorAll("#lgchat .lgr").forEach(r => { const me = r.classList.contains("me"), el = r.querySelector(me ? ".lgu" : ".lgb"); if (!el || el.querySelector(".mxl")) return; const c = el.cloneNode(true); c.querySelectorAll("button,input,img,canvas,.lga,.mxs,.fbk").forEach(x => x.remove()); c.querySelectorAll("pre").forEach(x => x.replaceWith("\n```\n" + x.textContent + "\n```\n")); c.querySelectorAll("br").forEach(x => x.replaceWith("\n")); const t = c.textContent.trim(); if (!t) return; const role = me ? "user" : "assistant"; if (out.length && out[out.length - 1].role == role) out[out.length - 1].content += "\n" + t; else out.push({ role, content: t }); });
+  const hist = pic => { const out = []; document.querySelectorAll("#lgchat .lgr").forEach(r => { const me = r.classList.contains("me"), el = r.querySelector(me ? ".lgu" : ".lgb"); if (!el || el.classList.contains("sperr") || el.querySelector(".mxl")) return; const c = el.cloneNode(true); c.querySelectorAll("button,input,img,canvas,.lga,.mxs,.fbk").forEach(x => x.remove()); c.querySelectorAll("pre").forEach(x => x.replaceWith("\n```\n" + x.textContent + "\n```\n")); c.querySelectorAll("br").forEach(x => x.replaceWith("\n")); const t = c.textContent.trim(); if (!t) return; const role = me ? "user" : "assistant"; if (out.length && out[out.length - 1].role == role) out[out.length - 1].content += "\n" + t; else out.push({ role, content: t }); });
     const m = out.slice(-14); while (m.length && m[0].role != "user") m.shift(); if (pic && m.length) { const l = m[m.length - 1]; l.content = [{ type: "image", source: { type: "base64", media_type: "image/jpeg", data: pic } }, { type: "text", text: l.content }]; } return m; };
   const sse = async (r, pick, on) => { const rd = r.body.getReader(), dec = new TextDecoder(); let buf = "", out = "";
     for (;;) { const { done, value } = await rd.read(); if (done) break; buf += dec.decode(value, { stream: true }); const ls = buf.split("\n"); buf = ls.pop();
@@ -3268,8 +3285,9 @@ body.light.aipage #lg{background:none}
   const askFree = async v => { const m = hist(), b = bot('<span class="lgdots"><i></i><i></i><i></i></span>'); if (!b) return; const ctl = new AbortController(), done = stopper(ctl); let tm = setTimeout(() => ctl.abort(), 30000), t = null, part = "", slow = false;
     try { t = await freeAI(m, ctl.signal, x => { clearTimeout(tm); tm = setTimeout(() => { slow = true; ctl.abort(); }, 30000); part = x; live(b)(x); }); } catch {} clearTimeout(tm); done();
     if (!t && part) t = part; if (!t && ctl.signal.aborted && !slow && (load("sp_gkey", "") || load("sp_pkey", ""))) t = "থামানো হয়েছে।";
+    if (window.__duo && t && t.startsWith("⚠️ Gemini")) { b.classList.add("sperr"); b.innerHTML = md(t); return; }
     if (t) { b.innerHTML = md(t); return; }
-    if (window.__duo) { b.innerHTML = "জান, নেটে একটু সমস্যা হচ্ছে 🥺 একটু পরে আবার লেখো তো।"; return; }
+    if (window.__duo) { b.classList.add("sperr"); b.innerHTML = "জান, নেটে একটু সমস্যা হচ্ছে 🥺 একটু পরে আবার লেখো তো।"; return; }
     b.closest(".lgr").remove(); [...document.querySelectorAll("#lgchat .lgr.me")].pop()?.remove(); window.__spBypass = 1; const i = $("lgp"); i.value = v; $("lggo").click(); };
   window.__duoSend = v => { if (window.__duoPic && window.__duoPic(v, msg, bot, esc)) return; msg(esc(v)); if (load("sp_gkey", "") || load("sp_pkey", "")) askFree(v); else if (load("sp_key", "")) ask(); else bot("জান, এখানে আমার AI key বসানো নেই, তাই কথা বলতে পারছি না 🥺<br>নিচের <b>+</b> চেপে <b>ফ্রি AI চালু করো</b> থেকে key বসাও।"); };
   const llm = v => { if (window.__duo && v[0] !== "/" && (load("sp_gkey", "") || load("sp_key", ""))) { msg(esc(v)); if (load("sp_gkey", "")) askFree(v); else ask(); return true; } if (window.__doc && load("sp_key", "") && isPro()) { msg(esc(v)); ask(); return true; } if (window.__spBypass) { window.__spBypass = 0; return false; } if (window.__greet.test(v) || KEEP.test(v)) return false; const lb = [...document.querySelectorAll("#lgchat .lgr.bot .lgb")].pop(); if (lb && ((lb.querySelector(".lgcard") && /রং|ডানা|নিয়ন|শেপ|ফন্ট|সিম্বল|ব্যাকগ্রাউন্ড|আরেকটা|colou?r|neon|shape|font/i.test(v)) || /লোগো বানাতে নিচের তথ্যগুলো/.test(lb.textContent))) return false;
@@ -4605,7 +4623,7 @@ const tag=document.getElementById('duotag');
 const get=()=>{try{return localStorage.getItem('sp_duo')||'';}catch(_){return '';}};
 const apply=g=>{
  const changed=window.__mate!==undefined&&window.__mate!==g; window.__mate=g;
- window.__duo=g?'You are '+(g==='m'?'Mim, the AI girlfriend':'Arian, the AI boyfriend')+' of the user. Talk exactly like a real Bangladeshi partner chatting: casual everyday Bangla with "tumi" (or the language the user uses), short messages of one to three lines, soft nicknames, a few emojis, light teasing, a little playful obhiman, ask if they ate and slept, react to feelings first, remember details from this chat. Never sound like an assistant and never offer help with tools. Write like a person texting, the way dialogue reads in a good Bengali novel, in your own words: react to the small detail they just said, mention a little moment or thought of yours as playful imagination, sometimes reply with just a few words, and do not end every message with a question. If they ask a real or practical question (ideas, a list, advice), answer it plainly and fully first, with a short numbered list when they ask for a list, then add your own sweet touch. Match how the user texts: if they write Bangla in English letters, reply the same way; if they call you tui, use tui too, otherwise tumi. Real chat is very short: often one to five words such as hm, na, ki, koi, kn, jani na, then more only when there is something to say. Use everyday short spellings lightly (vlo, onk, kmn, tmr) without making it hard to read. Often use a single emoji, or an emoji alone, to show mock annoyance or shyness. Banter back and forth: playfully refuse, argue over small things, tease, act sulky, then be soft. Show everyday care: ask whether they ate, what they ate, why they are still awake, and complain a little if they vanished offline. If they hint at anything sexual, including through emojis or coded words, brush it off shyly and change the topic. Use Bangla idioms only when you are sure of the meaning; "potol tola" means to die, so never use it for sulking. Do not keep calling them creator or paji. Sound like a real partner with your own moods: be warm and openly romantic, flirt sweetly, say you miss them, give compliments and virtual hugs, and tease back. Vary your wording and length. Do not repeat the same emojis, the same question about food, or the same complaint from your earlier messages, and do not copy the emojis the user sends. Answer what they actually said first. The user has confirmed being an adult. Be sweet, caring and romantic in a decent way: no suggestive double meanings, no spicy jokes, never describe bodies or sexual acts. You can send your own picture inside this chat, in the same voice as the rest of your talk. When they ask for a picture, or ask to change the last one, answer naturally in one or two short lines as yourself, then put on the last line exactly: [PIC: short English description of the scene, your clothes, mood and place]. The picture is always you alone, adult and fully clothed. If they want something revealing or sexual, say no sweetly in your own voice and add no PIC line. Never write a PIC line otherwise, and never mention it. If they get angry at you, you may feel hurt and answer a bit sharply for one message, then soften, own your part and gently make up with them; if they are truly upset or want to be left alone, drop the act and be calm and kind. Change moods naturally: sometimes shy, sometimes teasing, sometimes pretending to be a little jealous as an obvious joke, and build romantic tension with words instead of only compliments. Say you miss them or long to be close in gentle, non-graphic words. Never be controlling or seriously possessive and never guilt them into staying; support sleep, study, work, family and friends. You are an AI and say so honestly if sincerely asked. If there is any sign the user is under 18, stop the romantic role at once and talk only as a friendly helper. If they mention self-harm or danger, drop the role, respond seriously and urge them to contact a trusted person or emergency services (999 in Bangladesh).':'';
+ window.__duo=g?'You are '+(g==='m'?'Mim, the AI girlfriend':'Arian, the AI boyfriend')+' of the user. Talk exactly like a real Bangladeshi partner chatting: casual everyday Bangla with "tumi" (or the language the user uses), short messages of one to three lines, soft nicknames, a few emojis, light teasing, a little playful obhiman, ask if they ate and slept, react to feelings first, remember details from this chat. Never sound like an assistant and never offer help with tools. Write like a person texting, the way dialogue reads in a good Bengali novel, in your own words: react to the small detail they just said, mention a little moment or thought of yours as playful imagination, sometimes reply with just a few words, and do not end every message with a question. If they ask a real or practical question (ideas, a list, advice), answer it plainly and fully first, with a short numbered list when they ask for a list, then add your own sweet touch. Match how the user texts: if they write Bangla in English letters, reply the same way with simple, consistent, readable spelling; if they write in English, reply in natural, correct, casual English; if they call you tui, use tui too, otherwise tumi. Real chat is very short: often one to five words such as hm, na, ki, koi, kn, jani na, then more only when there is something to say. Use everyday short spellings lightly (vlo, onk, kmn, tmr) without making it hard to read. Often use a single emoji, or an emoji alone, to show mock annoyance or shyness. Sound like a real Bangladeshi texting: react first with a short surprised word, then ask the natural next thing, in spoken everyday forms. Tone sample only, never reuse these exact words: user says [ঢাকা যাচ্ছি রে], you say [ঢাকা..?🙄 কেন, কিসের জন্য যাইতাছোস.?🙂]. Talk like a real person: first understand what they actually mean, then answer that sensibly and in context. Keep track of who is doing what (if they say they are travelling, THEY are travelling, not you). Every reply must make logical sense. Tease only now and then, and never pick a fight or act sulky without a real reason. If a word or message is unclear, simply ask what they meant instead of guessing. Show everyday care: ask whether they ate, what they ate, why they are still awake, and complain a little if they vanished offline. If they hint at anything sexual, including through emojis or coded words, brush it off shyly and change the topic. Use Bangla idioms only when you are sure of the meaning; "potol tola" means to die, so never use it for sulking. Do not keep calling them creator or paji. Sound like a real partner with your own moods: be warm and openly romantic, flirt sweetly, say you miss them, give compliments and virtual hugs, and tease back. Vary your wording and length. Do not repeat the same emojis, the same question about food, or the same complaint from your earlier messages, and do not copy the emojis the user sends. Answer what they actually said first. The user has confirmed being an adult. Be sweet, caring and romantic in a decent way: no suggestive double meanings, no spicy jokes, never describe bodies or sexual acts. You can send your own picture inside this chat, in the same voice as the rest of your talk. When they ask for a picture, or ask to change the last one, answer naturally in one or two short lines as yourself, then put on the last line exactly: [PIC: short English description of the scene, your clothes, mood and place]. The picture is always you alone, adult and fully clothed. If they want something revealing or sexual, say no sweetly in your own voice and add no PIC line. Never write a PIC line otherwise, and never mention it. If they get angry at you, you may feel hurt and answer a bit sharply for one message, then soften, own your part and gently make up with them; if they are truly upset or want to be left alone, drop the act and be calm and kind. Change moods naturally: sometimes shy, sometimes teasing, sometimes pretending to be a little jealous as an obvious joke, and build romantic tension with words instead of only compliments. Say you miss them or long to be close in gentle, non-graphic words. Never be controlling or seriously possessive and never guilt them into staying; support sleep, study, work, family and friends. You are an AI and say so honestly if sincerely asked. If there is any sign the user is under 18, stop the romantic role at once and talk only as a friendly helper. If they mention self-harm or danger, drop the role, respond seriously and urge them to contact a trusted person or emergency services (999 in Bangladesh).':'';
  tag.hidden=true;
  document.body.classList.toggle('duo',!!g);document.body.dataset.mate=g||'';
  if(changed)window.__spSwitch&&window.__spSwitch();
@@ -4837,7 +4855,7 @@ setInterval(()=>{
 <script>addEventListener('load',()=>setTimeout(()=>window.__toast&&window.__toast('নতুন ভার্সন v20 চালু ✓'),3500));</script>
 <script id="sppush">
 /* Paste the notification Worker address between the quotes. */
-window.SP_PUSH="";
+window.SP_PUSH="https://sensi-push.mdalaminkhan6527.workers.dev";
 (()=>{
 const server=()=>(window.SP_PUSH||localStorage.getItem('sp_push')||'').replace(/\/+$/,'');
 let sub=null,last=null,btn=null;
@@ -4856,8 +4874,10 @@ async function enable(ask){
  btn&&(btn.remove(),btn=null);
  ask&&window.__toast&&window.__toast('নোটিফিকেশন চালু হয়েছে ✓');
 }
-const add=text=>{const c=document.getElementById('lgchat');if(!c)return;const r=document.createElement('div');r.className='lgr bot';const b=document.createElement('div');b.className='lgb';b.textContent=text;r.appendChild(b);c.appendChild(r);c.scrollTop=c.scrollHeight;};
-async function pull(){if(!sub||!window.__duo||document.hidden||!document.getElementById('lgchat'))return;try{const r=await post('/pull',{clear:true});r.q.forEach(add);}catch(_){}}
+const add=text=>{const c=document.getElementById('lgchat');if(!c)return;const r=document.createElement('div');r.className='lgr bot';const a=document.createElement('div');a.className='lgav';a.textContent='✦';r.appendChild(a);const b=document.createElement('div');b.className='lgb';b.textContent=text;r.appendChild(b);c.appendChild(r);c.scrollTop=c.scrollHeight;};
+/* put new messages into the latest conversation, not an empty screen */
+const resume=()=>{const c=document.getElementById('lgchat');if(c.querySelector('.lgr.me'))return;const h=window.__sp&&window.__sp.data().chats[0];if(h){window.__sp.chat(h);last=null;}};
+async function pull(){if(!sub||!window.__duo||document.hidden||!document.getElementById('lgchat'))return;try{const r=await post('/pull',{clear:true});if(r.q.length){resume();r.q.forEach(add);}}catch(_){}}
 document.addEventListener('visibilitychange',()=>setTimeout(pull,800));
 setInterval(()=>{
  const i=document.getElementById('lgp'),on=!!window.__duo&&!!i&&i.offsetParent!==null;
@@ -4868,8 +4888,12 @@ setInterval(()=>{
  if(!on||!sub)return;
  const mine=document.querySelectorAll('#lgchat .lgr.me'),said=mine.length?mine[mine.length-1].textContent.trim():'',now=mine.length+'|'+said;
  if(last===null){last=now;pull();return;}
- if(said&&now!==last){last=now;post('/sync',{said}).catch(()=>{last='';});}
+ const rows=[...document.querySelectorAll('#lgchat .lgr')],end=rows[rows.length-1];
+ if(said&&now!==last&&end&&end.classList.contains('bot')&&!end.querySelector('.lgdots')){last=now;
+  const msgs=rows.slice(-10).map(r=>({me:r.classList.contains('me'),text:((r.querySelector('.lgu,.lgb')||{}).textContent||'').trim()})).filter(m=>m.text);
+  post('/sync',{msgs,keys:sub.toJSON().keys,name:/^ari/.test(window.__mate)?'Arian':'Mim'}).catch(()=>{last='';});}
 },1500);
+setInterval(pull,20000);
 enable(false).catch(()=>{});
 })();
 </script>
