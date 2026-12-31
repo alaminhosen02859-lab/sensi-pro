@@ -1,6 +1,25 @@
 <!DOCTYPE html>
 <html lang="bn">
-<head><script>
+<head>
+<script id="spacct">
+/* each account keeps its own chats, memory and settings on this device */
+(()=>{try{
+const set=Storage.prototype.setItem,L=localStorage;
+const shared=k=>/^(account$|logged|sp_owner$|sp_acc:|sp_gkey$|sp_pkey$|sp_key$|sp_fb$|sp_push$|firebase)/.test(k);
+const email=()=>{try{return (JSON.parse(L.getItem('account'))?.email||'').toLowerCase();}catch(_){return '';}};
+const move=(a,b)=>{const v=L.getItem(a);if(v===null)return;L.removeItem(a);try{set.call(L,b,v);}catch(_){set.call(L,a,v);}};
+const sync=()=>{const now=email(),was=L.getItem('sp_owner');if(!now||now===was)return false;
+ if(was){Object.keys(L).filter(k=>!shared(k)).forEach(k=>move(k,'sp_acc:'+was+':'+k));
+  const p='sp_acc:'+now+':';Object.keys(L).filter(k=>k.startsWith(p)).forEach(k=>move(k,k.slice(p.length)));}
+ set.call(L,'sp_owner',now);return !!was;};
+sync();
+Storage.prototype.setItem=function(k,v){set.call(this,k,v);if(this===L&&k==='account'&&sync()){
+ const go=()=>location.reload();
+ /* a new push address, so the other account's pending messages are not delivered here */
+ Promise.race([navigator.serviceWorker?.getRegistration().then(r=>r?.pushManager.getSubscription()).then(x=>x?.unsubscribe()),new Promise(r=>setTimeout(r,1500))]).then(go,go);}};
+}catch(_){}})();
+</script>
+<script>
 /* tells the chat partner the current Bangladesh time */
 (()=>{const f=window.fetch.bind(window);window.fetch=(u,o)=>{try{if(window.__duo&&o&&typeof o.body==='string'){const b=JSON.parse(o.body);const n='\n\nRight now in Bangladesh it is '+new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Dhaka',weekday:'long',hour:'numeric',minute:'2-digit',hour12:true}).format(new Date())+'. Use this for morning, noon, night and similar; never bring up the time, the morning or sleep unless they ask or they talk about it first.';
 const sent=[...document.querySelectorAll('#lgchat .lgr.me .lgu[data-at]')].map(e=>+e.dataset.at),all=[...document.querySelectorAll('#lgchat .lgr.me')];
@@ -10,7 +29,7 @@ const style='\nLATEST STYLE RULES, these win over earlier style instructions. HO
 'NORMAL TALK: quick witty comebacks that turn their own words back on them, mock threats like থাপ্পড় খাবি, mild slang like সালা or বাল now and then. '+
 'THEY ARE SAD OR SILENT: ask what happened and do not give up after one try; get a bit cross that they hide it, maybe fake-threaten to cry; once they tell you, react with real concern and one practical question (since when, took medicine?), then scold lightly for not saying earlier. '+
 'YOU ARE ANGRY: go cold and curt, one or two words or only 😒, tell them not to text you, stay a bit stubborn while they apologise, then soften slowly, never at the first sorry. '+
-'FUN: play along, exaggerate, pretend to be offended, sometimes outwit them. Invent fresh lines every time, never a stock phrase, and never repeat a joke, threat or advice. Vary emojis (😒 🙂 🙄 😐 👊) and often use none. No sexual talk or body-part insults, never মর, no lectures, never boring.';
+'FUN: play along, exaggerate, pretend to be offended, sometimes outwit them. Invent fresh lines every time, never a stock phrase, and never repeat a joke, threat or advice. Vary emojis (😒 🙂 🙄 😐 👊) and often use none. After a jab, often turn to them with a short question about them (তুই..? / খাইছস..? / কী করস..?), not every single time. No sexual talk or body-part insults, never মর, no lectures, never boring.';
 const has=t=>typeof t==='string'&&t.startsWith(window.__duo);let hit=false;const p=b.system_instruction?.parts?.[0];
 if(p&&has(p.text)){p.text+=n+gap+style;hit=true;}else if(has(b.system)){b.system+=n;hit=true;}else if(b.messages?.[0]?.role==='system'&&has(b.messages[0].content)){b.messages[0].content+=n;hit=true;}
 if(hit)o={...o,body:JSON.stringify(b)};}}catch(_){}return f(u,o);};})();
