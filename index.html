@@ -4964,5 +4964,75 @@ new MutationObserver(stamp).observe(document.body,{childList:true,subtree:true})
 new MutationObserver(()=>document.querySelectorAll('#lgchat .lgr.bot .lgb').forEach(b=>{const w=document.createTreeWalker(b,4);let n;while(n=w.nextNode()){bad.lastIndex=0;if(bad.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(bad,'পাজি');}}))
 .observe(document.documentElement,{childList:true,subtree:true,characterData:true});})();
 </script>
+<style>.spi{width:1.1em;height:1.1em;vertical-align:-.18em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#lgchat .lgr[data-react]{margin-bottom:14px}#lgchat .lgr[data-react] .lgb::selection{}#lgchat .lgr[data-react]>.spre{position:absolute;margin-top:-12px;background:#241536;border:1px solid #ffffff33;border-radius:99px;padding:1px 8px;color:#fb5b82;font-size:14px}
+.spmenu{position:fixed;z-index:99999;display:flex;gap:4px;background:#1c1230;border:1px solid #ffffff2a;border-radius:99px;padding:5px;box-shadow:0 8px 30px #0008}.spmenu button,#spq button{background:none;border:0;color:#fff;padding:8px 14px;font:600 14px system-ui}
+#spq{position:fixed;left:12px;right:12px;bottom:84px;z-index:9999;display:flex;align-items:center;justify-content:space-between;background:#1c1230;border-left:4px solid #ec4899;border-radius:12px;padding:4px 4px 4px 12px;color:#ddd;font:13px system-ui}
+#sptts{position:fixed;inset:0;z-index:100000;background:#0f0a1f;color:#fff;padding:calc(16px + env(safe-area-inset-top)) 16px 16px;font:15px system-ui;overflow:auto}#sptts textarea,#sptts select,#sptts input{width:100%;box-sizing:border-box;margin:6px 0 14px;background:#1d1535;color:#fff;border:1px solid #ffffff2a;border-radius:14px;padding:12px;font:inherit}#sptts button{width:100%;padding:14px;margin-top:8px;border:0;border-radius:14px;background:linear-gradient(90deg,#7c3aed,#ec4899);color:#fff;font:700 15px system-ui}</style>
+<script>
+(()=>{
+/* 1. interface emojis become line icons; chat messages and typed text are left alone */
+const P={'🔔':'M6 9a6 6 0 0112 0c0 7 3 8 3 8H3s3-1 3-8M10 21h4','💗':'h','❤':'h','💖':'h','🔥':'M12 3c1 4 6 6 6 11a6 6 0 01-12 0c0-3 2-4 2-6 2 1 3 2 3 4 2-2 2-6 1-9','🎯':'M12 3a9 9 0 100 18 9 9 0 000-18M12 8a4 4 0 100 8 4 4 0 000-8','📱':'M8 3h8v18H8zM11 18h2','⚡':'M13 2L4 14h7l-1 8 9-12h-7z','🎁':'M4 10h16v11H4zM3 7h18v3H3zM12 7v14M12 7C8 7 7 3 9 3s3 4 3 4 1-4 3-4 1 4-3 4','🔒':'M6 11h12v10H6zM8 11V7a4 4 0 018 0v4','👋':'M7 12V6m3 5V4m3 7V5m3 7V8m0 4c0 6-2 9-6 9-3 0-5-2-7-7l3 1'};
+const H='M12 20s-8-5-8-11a4.5 4.5 0 018-2 4.5 4.5 0 018 2c0 6-8 11-8 11z',S='M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z';
+const re=/(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F)[\uFE0F\u200D\p{Extended_Pictographic}\p{Emoji_Modifier}]*/gu;
+const skip='script,style,textarea,input,[contenteditable],#lgchat .lgu,#lgchat .lgb';
+function icons(root){const w=document.createTreeWalker(root,4),list=[];let n;while(n=w.nextNode()){re.lastIndex=0;if(re.test(n.nodeValue)&&n.parentElement&&!n.parentElement.closest(skip))list.push(n);}
+ for(const t of list){if(t.parentElement.closest('option,title,select')){t.nodeValue=t.nodeValue.replace(re,'').trim();continue;}
+  const f=document.createDocumentFragment();let last=0;t.nodeValue.replace(re,(m,i)=>{f.append(t.nodeValue.slice(last,i));last=i+m.length;const k=String.fromCodePoint(m.codePointAt(0)),d=P[k]==='h'?H:P[k]||S,s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('class','spi');s.innerHTML='<path d="'+d+'"/>';f.append(s);});f.append(t.nodeValue.slice(last));t.replaceWith(f);}}
+/* 2. reply and reaction: double-tap a message */
+let menu,quote='';
+const close=()=>{menu&&menu.remove();menu=null;};
+document.addEventListener('click',e=>{if(menu&&!menu.contains(e.target))close();},true);
+document.addEventListener('dblclick',e=>{const b=e.target.closest&&e.target.closest('#lgchat .lgu,#lgchat .lgb');if(!b)return;e.preventDefault();close();
+ menu=document.createElement('div');menu.className='spmenu';menu.style.cssText='left:'+Math.min(e.clientX,innerWidth-200)+'px;top:'+Math.max(70,e.clientY-60)+'px';menu.innerHTML='<button>রিপ্লাই</button><button style="color:#fb5b82">♥</button>';
+ const [r,h]=menu.children;r.onclick=()=>{close();quote=b.textContent.trim().slice(0,80);document.getElementById('spq')?.remove();const q=document.createElement('div');q.id='spq';const s=document.createElement('span');s.textContent=quote;const x=document.createElement('button');x.textContent='✕';x.onclick=()=>{quote='';q.remove();};q.append(s,x);document.body.append(q);document.getElementById('lgp')?.focus();};
+ h.onclick=()=>{close();const row=b.closest('.lgr');row.querySelector(':scope>.spre')?.remove();if(row.hasAttribute('data-react'))return row.removeAttribute('data-react');row.dataset.react='1';const s=document.createElement('span');s.className='spre';s.textContent='♥';b.after(s);};
+ document.body.append(menu);});
+const attach=()=>{const i=document.getElementById('lgp');if(!quote||!i||!i.value.trim())return;i.value='↩ “'+quote+'”\n'+i.value;quote='';document.getElementById('spq')?.remove();};
+['pointerdown','click','submit'].forEach(t=>window.addEventListener(t,e=>{if(e.target.closest&&(e.target.closest('#lggo')||t==='submit'))attach();},true));
+window.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&e.target.id==='lgp')attach();},true);
+/* 3. Text to Speech, using the voices on the phone */
+function tts(){const d=document.createElement('div');d.id='sptts';d.innerHTML='<h2>Text to Speech</h2><textarea rows="7" maxlength="3000" placeholder="এখানে লেখো..."></textarea>ভয়েস<select></select>গতি<input type="range" min=".5" max="1.5" step=".1" value="1">স্বর<input type="range" min=".5" max="1.6" step=".1" value="1"><button>শোনো</button><button>থামাও</button><button>বন্ধ করো</button><p></p>';
+ document.body.append(d);const t=d.querySelector('textarea'),v=d.querySelector('select'),[sp,pt]=d.querySelectorAll('input'),[go,stop,x]=d.querySelectorAll('button'),msg=d.querySelector('p'),ss=window.speechSynthesis;
+ if(!ss){msg.textContent='এই ব্রাউজারে চলবে না। Chrome-এ খোলো।';go.disabled=true;x.onclick=()=>d.remove();return;}
+ let vs=[];const fill=()=>{vs=ss.getVoices().slice().sort((a,b)=>b.lang.startsWith('bn')-a.lang.startsWith('bn'));v.innerHTML='';vs.forEach((o,i)=>v.add(new Option(o.name+' ('+o.lang+')',i)));};fill();ss.onvoiceschanged=fill;
+ go.onclick=()=>{ss.cancel();if(!t.value.trim())return;const u=new SpeechSynthesisUtterance(t.value);const c=vs[v.value];if(c){u.voice=c;u.lang=c.lang;}else u.lang='bn-BD';u.rate=+sp.value;u.pitch=+pt.value;u.onerror=()=>msg.textContent='ভয়েস চালানো গেল না।';ss.speak(u);};
+ stop.onclick=()=>ss.cancel();x.onclick=()=>{ss.cancel();d.remove();};}
+function item(){if(document.getElementById('spttsbtn'))return;const ref=[...document.querySelectorAll('button,a,div,li')].find(e=>e.textContent.trim()==='টুলস'&&e.children.length<=2&&e.querySelector('svg'));if(!ref)return;
+ const c=ref.cloneNode(true);c.id='spttsbtn';c.removeAttribute('data-t');[...c.childNodes].forEach(n=>{if(n.nodeName.toLowerCase()!=='svg')n.remove();});c.append(' Text to Speech');c.onclick=e=>{e.stopPropagation();tts();};ref.after(c);}
+let due=0;const run=()=>{due=0;icons(document.body);item();};
+new MutationObserver(()=>{if(!due)due=setTimeout(run,120);}).observe(document.body,{childList:true,subtree:true,characterData:true});run();
+})();
+</script>
+<script type="module">
+/* same account, same history on any phone (Firestore). Last change wins. */
+const base='https://www.gstatic.com/firebasejs/13.5.1/',L=localStorage;
+const skip=k=>/^(account$|logged|sp_owner$|sp_acc:|sp_gkey$|sp_pkey$|sp_key$|sp_fb$|sp_push$|sp_sync$|firebase)/.test(k);
+const hash=s=>{let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return h+':'+s.length;};
+const meta=()=>{try{return JSON.parse(L.getItem('sp_sync'))||{}}catch(_){return {}}};
+(async()=>{
+ const [A,U,F]=await Promise.all(['app','auth','firestore'].map(n=>import(base+'firebase-'+n+'.js')));
+ for(let i=0;i<50&&!A.getApps().length;i++)await new Promise(r=>setTimeout(r,200));
+ const app=A.getApp(),db=F.getFirestore(app);let busy=false;
+ U.onAuthStateChanged(U.getAuth(app),user=>{if(!user)return;
+  const mine=()=>(user.email||'').toLowerCase()===L.getItem('sp_owner');
+  const ref=k=>F.doc(db,'users',user.uid,'kv',encodeURIComponent(k));
+  async function sync(pull){if(busy||!mine())return;busy=true;try{
+    const m=meta();let changed=false;
+    if(pull){const all=await F.getDocs(F.collection(db,'users',user.uid,'kv'));if(!mine())return;
+     all.forEach(d=>{const k=decodeURIComponent(d.id),{v,t}=d.data(),cur=L.getItem(k),old=m[k];
+      const localEdit=old&&(cur===null?'gone':hash(cur))!==old.h;
+      if(skip(k)||localEdit||(old&&t<=old.t))return;
+      if(v===null){if(cur!==null){L.removeItem(k);changed=true;}}else if(v!==cur){L.setItem(k,v);changed=true;}
+      m[k]={h:v===null?'gone':hash(v),t};});}
+    for(const k of new Set([...Object.keys(L),...Object.keys(m)])){if(skip(k))continue;const v=L.getItem(k),h=v===null?'gone':hash(v);
+     if(m[k]?.h===h||(v&&v.length>300000))continue;const t=Date.now();await F.setDoc(ref(k),{v,t});m[k]={h,t};}
+    if(mine()){L.setItem('sp_sync',JSON.stringify(m));if(changed)location.reload();}
+   }catch(e){console.warn('sync',e.code||e.message);}finally{busy=false;}}
+  setTimeout(()=>sync(true),1500);setInterval(()=>sync(false),20000);
+  document.addEventListener('visibilitychange',()=>sync(!document.hidden));
+ });
+})().catch(()=>{});
+</script>
 </body>
 </html>
