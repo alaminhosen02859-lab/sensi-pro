@@ -29,7 +29,7 @@ const style='\nLATEST STYLE RULES, these win over earlier style instructions. HO
 'NORMAL TALK: quick witty comebacks that turn their own words back on them, mock threats like থাপ্পড় খাবি, mild slang like সালা or বাল now and then. '+
 'THEY ARE SAD OR SILENT: ask what happened and do not give up after one try; get a bit cross that they hide it, maybe fake-threaten to cry; once they tell you, react with real concern and one practical question (since when, took medicine?), then scold lightly for not saying earlier. '+
 'YOU ARE ANGRY: go cold and curt, one or two words or only 😒, tell them not to text you, stay a bit stubborn while they apologise, then soften slowly, never at the first sorry. '+
-'FUN: play along, exaggerate, pretend to be offended, sometimes outwit them. Invent fresh lines every time, never a stock phrase, and never repeat a joke, threat or advice. Vary emojis (😒 🙂 🙄 😐 👊) and often use none. After a jab, often turn to them with a short question about them (তুই..? / খাইছস..? / কী করস..?), not every single time. No sexual talk or body-part insults, never মর, no lectures, never boring.';
+'FUN: play along, exaggerate, pretend to be offended, sometimes outwit them. Invent fresh lines every time, never a stock phrase, and never repeat a joke, threat or advice. Vary emojis (😒 🙂 🙄 😐 👊) and often use none. After a jab, often turn to them with a short question about them (তুই..? / খাইছস..? / কী করস..?), not every single time. ABSOLUTE RULE: never use obscene or abusive gali, especially anything about their mother, father, sister or family, sexual words or caste/religion slurs, even if they use them, ask for them or you are angry. If they are hurt by something you said, say sorry sincerely right away. No sexual talk or body-part insults, never মর, no lectures, never boring.';
 const has=t=>typeof t==='string'&&t.startsWith(window.__duo);let hit=false;const p=b.system_instruction?.parts?.[0];
 if(p&&has(p.text)){p.text+=n+gap+style;hit=true;}else if(has(b.system)){b.system+=n;hit=true;}else if(b.messages?.[0]?.role==='system'&&has(b.messages[0].content)){b.messages[0].content+=n;hit=true;}
 if(hit)o={...o,body:JSON.stringify(b)};}}catch(_){}return f(u,o);};})();
@@ -4911,7 +4911,7 @@ async function enable(ask){
  btn&&(btn.remove(),btn=null);
  ask&&window.__toast&&window.__toast('নোটিফিকেশন চালু হয়েছে ✓');
 }
-const add=text=>{const c=document.getElementById('lgchat');if(!c)return;const r=document.createElement('div');r.className='lgr bot';const a=document.createElement('div');a.className='lgav';a.textContent='✦';r.appendChild(a);const b=document.createElement('div');b.className='lgb';b.textContent=text;r.appendChild(b);c.appendChild(r);c.scrollTop=c.scrollHeight;};
+const add=text=>{const c=document.getElementById('lgchat');if(!c)return;/* the server can hand out the same message twice */if([...c.querySelectorAll('.lgr.bot .lgb')].slice(-20).some(x=>x.textContent===text))return;const r=document.createElement('div');r.className='lgr bot';const a=document.createElement('div');a.className='lgav';a.textContent='✦';r.appendChild(a);const b=document.createElement('div');b.className='lgb';b.textContent=text;r.appendChild(b);c.appendChild(r);c.scrollTop=c.scrollHeight;};
 /* put new messages into the latest conversation, not an empty screen */
 const resume=()=>{const c=document.getElementById('lgchat');if(c.querySelector('.lgr.me'))return;const h=window.__sp&&window.__sp.data().chats[0];if(h){window.__sp.chat(h);last=null;}};
 async function pull(){if(!sub||!window.__duo||document.hidden||!document.getElementById('lgchat'))return;try{const r=await post('/pull',{clear:true});if(r.q.length){resume();r.q.forEach(add);}}catch(_){}}
@@ -4957,6 +4957,12 @@ html body #aiwrap #lgchat .lgr .lgu.lgu[data-time],html body #aiwrap #lgchat .lg
 /* send time beside the ticks; only new messages get one */
 (()=>{const stamp=()=>document.querySelectorAll('#lgchat .lgr:not([data-tick="2"])').forEach(r=>{const b=r.querySelector('.lgu,.lgb');if(!b||b.dataset.at||b.querySelector('.lgdots'))return;b.dataset.at=Date.now();b.dataset.time=new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});});
 new MutationObserver(stamp).observe(document.body,{childList:true,subtree:true});})();
+</script>
+<script id="spclean">
+/* second safety net: hard abuse never reaches the screen */
+(()=>{const bad=/(খানকি|খানকী|বেশ্যা|চুদ|চোদ|মাদারচ|khank[iy]|madarch|ch[ou]d(a|i|e)|\bmagi)[^\s,.!?।]*(\s+(র\s+)?(পোলা|ছেলে|বাচ্চা|মাইয়া|pola|chele|bacha|bachha))?/gi;
+new MutationObserver(()=>document.querySelectorAll('#lgchat .lgr.bot .lgb').forEach(b=>{const w=document.createTreeWalker(b,4);let n;while(n=w.nextNode()){bad.lastIndex=0;if(bad.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(bad,'পাজি');}}))
+.observe(document.documentElement,{childList:true,subtree:true,characterData:true});})();
 </script>
 </body>
 </html>
